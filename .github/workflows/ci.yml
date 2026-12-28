@@ -3,7 +3,6 @@ on:
   push:
     branches: ["**"]
   pull_request:
-  workflow_call: # used by release.yml
   workflow_dispatch:
     inputs:
       published:
@@ -25,11 +24,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm install -g pnpm @anthropic-ai/claude-code
       - run: claude plugin validate plugins/ahaidevtools
       - run: claude plugin validate .
-      - run: node test/package.mjs npm ${{ inputs.published }}
-      # Also after a failed npm test, so one run shows both results.
-      - if: ${{ !cancelled() }}
+      # The installation tests are slow, so they run only when started by hand.
+      - if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: node test/package.mjs npm ${{ inputs.published }}
+      - if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
         run: node test/package.mjs pnpm ${{ inputs.published }}

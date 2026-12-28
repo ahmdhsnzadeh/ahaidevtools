@@ -12,7 +12,7 @@ Fixes are made for the newest version.
 - **Your project's checks**, but only after you agree to the exact list. A changed list needs a new yes, because the commands come from the repository.
 - **The tools you choose in setup.** They are programs by other authors with fixed versions, except Figma, which is a web service.
 
-The package has no install scripts and no npm dependencies.
+The package has no install scripts. It has one npm dependency with a fixed version, `@clack/prompts`, which draws the questions in the terminal. The plugin inside Claude does not use it.
 
 ## What leaves your computer
 

@@ -2,37 +2,50 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { EXISTING, cli, get, node, project, put, snapshot } from "./helpers.mjs";
+import { EXISTING, KEY, cli, get, node, project, put, snapshot, wizard } from "./helpers.mjs";
 const conf = process.env.CLAUDE_CONFIG_DIR;
 // The wizard tests must not start downloads, so they pick only local tools.
 const LOCAL = "product-design,frontend-rules,persian-writing,component-rule,playwright,figma";
 
-test("wizard: yes, keep one file, confirm, restore", () => {
+const UPDATE = "Do you want to update";
+const REMOVE = "Ticked files are removed";
+const { down, left, enter, space, stop } = KEY;
+
+test("wizard: yes, keep one file, confirm, restore", async () => {
   const dir = project(EXISTING);
   const before = snapshot(dir);
   const files = JSON.parse(node("plugins/ahaidevtools/scripts/setup.mjs", ["look"], { cwd: dir }).out).aiFiles;
-  const r = cli(dir, ["setup", "--tools", LOCAL], `maybe\nyes\n99\n${files.indexOf(".cursor/rules/a.mdc") + 1}\n\nyes\n`);
-  assert.equal(r.code, 0, r.err);
-  for (const f of files) assert.ok(r.out.includes(f), `${f} is shown before anything is removed`);
+  const to = files.indexOf(".cursor/rules/a.mdc");
+  const r = await wizard(dir, ["setup", "--tools", LOCAL], [[UPDATE, down, enter], [REMOVE, ...Array(to).fill(down), space, enter], ["Back up, then", left, enter]]);
+  assert.equal(r.code, 0, r.out);
+  const shown = r.out.slice(r.out.indexOf("What will happen"));
+  for (const f of files) if (!existsSync(join(dir, f))) assert.ok(shown.includes(f), `${f} is shown before it is removed`);
   assert.ok(existsSync(join(dir, ".cursor/rules/a.mdc")) && !existsSync(join(dir, "packages/api/CLAUDE.md")));
-  assert.equal(cli(dir, ["restore"], "yes\n").code, 0);
+  assert.equal((await wizard(dir, ["restore"], [["Restore?", left, enter]])).code, 0);
   assert.deepEqual(snapshot(dir), before);
 });
 
-test("wizard: choosing tools by number, all, none", () => {
+test("wizard: Space ticks and unticks tools, Enter continues", async () => {
   const dir = project({});
-  const r = cli(dir, ["setup", "--dry-run"], "no\na\nn\nx\n6\n\n");
-  assert.equal(r.code, 0, r.err);
-  assert.match(r.out, /install all/);
-  assert.match(r.out, /\nTools: playwright\n/);
+  const start = await wizard(dir, ["setup", "--dry-run"], [[UPDATE, enter], ["Which tools", enter]]);
+  const other = await wizard(dir, ["setup", "--dry-run"], [[UPDATE, enter], ["Which tools", space, down, down, down, down, space, enter]]);
+  const tools = (r) => r.out.slice(r.out.indexOf("What will happen")).split("Tools")[1];
+  assert.equal(other.code, 0, other.out);
+  assert.match(tools(start), /UI\/UX design skill/);
+  assert.doesNotMatch(tools(start), /CodeGraph/);
+  assert.doesNotMatch(tools(other), /UI\/UX design skill/);
+  assert.match(tools(other), /CodeGraph/);
   assert.deepEqual(snapshot(dir), {});
 });
 
-test("saying no, or closing the window, changes nothing", () => {
-  for (const answers of ["yes\n\nno\n", "yes\n", ""]) {
+test("saying no, Ctrl+C, or closing the window changes nothing", async () => {
+  const toEnd = [[UPDATE, down, enter], [REMOVE, enter]];
+  // Enter alone is a no when files would be removed.
+  for (const steps of [[...toEnd, ["Back up, then", enter]], [...toEnd, ["Back up, then", stop]], [[UPDATE, stop]], [[UPDATE, null]]]) {
     const dir = project(EXISTING);
     const before = snapshot(dir);
-    cli(dir, ["setup", "--tools", LOCAL], answers);
+    const r = await wizard(dir, ["setup", "--tools", LOCAL], [...steps]);
+    assert.equal(r.left, 0, r.out);
     assert.deepEqual(snapshot(dir), before);
   }
 });

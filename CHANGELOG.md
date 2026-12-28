@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+**New terminal screens**
+- Questions are answered with the arrow keys and Enter instead of typed words.
+- Tools, and the files to remove, are lists: Space ticks or unticks, Enter continues.
+- The plan is shown in a box with colours for what is removed, replaced, changed and created.
+- Slow steps show progress.
+- When files would be removed, "No" is selected first, so Enter alone never removes anything.
+
+**Changed**
+- The npm package now has one dependency, `@clack/prompts`, with a fixed version. The plugin inside Claude still has none.
+
 ## 1.0.1
 
 **Documentation**

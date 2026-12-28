@@ -41,7 +41,7 @@ If a file is damaged, for example `.mcp.json` with invalid JSON, setup stops bef
 
 ## Step 2: Choose the tools
 
-Every tool is listed. The recommended ones are ticked, with the reason. Type a number to switch one, `a` for all, `r` for the recommended ones, `n` for none, and press Enter to continue. [Tools](tools.md) describes each one.
+Every tool is listed, and the recommended ones are ticked. Move with the arrow keys, press Space to tick or untick a tool, or `a` for all of them, and press Enter to continue. [Tools](tools.md) describes each one.
 
 To change your choice later, run setup again and answer **No**. Your present choice is already ticked. Tools you take away are removed from the project's settings.
 

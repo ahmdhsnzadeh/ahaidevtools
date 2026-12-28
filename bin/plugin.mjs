@@ -6,7 +6,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { configDir, homeDir, parseJson, readJson, real } from "../plugins/ahaidevtools/scripts/lib/common.mjs";
-import { hasClaude, run } from "../plugins/ahaidevtools/scripts/lib/steps.mjs";
+import { hasClaude, run, runAsync } from "../plugins/ahaidevtools/scripts/lib/steps.mjs";
+import { command, log, working } from "./ui.mjs";
 
 const NAME = "AHAIDevTools";
 const ID = `ahaidevtools@${NAME}`;
@@ -20,8 +21,8 @@ const forClaude = marketplace.replaceAll("\\", "/");
 const isOurs = (entry) => entry?.source?.source === "directory" && typeof entry.source.path === "string" && real(entry.source.path) === real(marketplace);
 export const version = readJson(join(source, "package.json"), {}).version;
 
-const ok = (t) => console.log(`[ OK ] ${t}`);
-const info = (t) => console.log(`[INFO] ${t}`);
+const ok = (t) => log.success(t, { spacing: 0 });
+const info = (t) => log.info(t, { spacing: 0 });
 
 function readSettings() {
   if (!existsSync(settingsPath)) return {};
@@ -78,12 +79,10 @@ function uploadedCopies() {
   }
 }
 
-export function installPlugin() {
-  console.log(`\nAHAIDevTools ${version}\n`);
+export async function installPlugin() {
   const before = readSettings();
   if (!run("git", ["--version"]).ok) info("Git was not found. The automatic checks need it: https://git-scm.com");
   copyFiles();
-  ok(`Plugin files: ${marketplace}`);
 
   const next = structuredClone(before);
   const carried = ["ponytail", "taste-skill"].filter((p) => before.enabledPlugins?.[`${p}@${OLD[0]}`] === true);
@@ -98,25 +97,25 @@ export function installPlugin() {
   saveSettings(before, next);
   if (hadOld.length) ok("The earlier version (AHDevelopTools) was replaced. Commands now start with /ahaidevtools:");
   if (cli) {
-    const added = run("claude", ["plugin", "marketplace", "add", forClaude]);
+    const added = await working("Installing the plugin in Claude", () => runAsync("claude", ["plugin", "marketplace", "add", forClaude]));
     if (!added.ok) throw new Error(`Claude Code could not read the plugin folder.\n${added.out}`);
     for (const id of [ID, ...carried.map((p) => `${p}@${NAME}`)]) {
-      const r = run("claude", ["plugin", "install", id]);
-      if (r.ok) ok(`Installed ${id}`);
+      const r = await working(`Installing ${id.split("@")[0]}`, () => runAsync("claude", ["plugin", "install", id]));
+      if (r.ok) id !== ID && ok(`Installed ${id.split("@")[0]}`);
       else if (id === ID) throw new Error(`Could not install ${id}.\n${r.out}`);
       else info(`${id} was not installed. Everything else works without it.`);
     }
   } else info("The claude command was not found. That is fine if you use the desktop app: it reads the same settings.");
-  if (uploadedCopies().length) info("An uploaded copy of this plugin is also on your claude.ai account. Remove it on the Plugins page, or its commands appear twice.");
+  ok(`Plugin ${version} is installed in Claude`);
+  if (uploadedCopies().length) log.warn("An uploaded copy of this plugin is also on your claude.ai account. Remove it on the Plugins page, or its commands appear twice.", { spacing: 0 });
 }
 
 export function check() {
   let problems = 0;
   const bad = (t, fix) => {
     problems++;
-    console.log(`[FAIL] ${t}\n       Fix: ${fix}`);
+    log.error(`${t}\nFix: ${command(fix)}`, { spacing: 0 });
   };
-  console.log(`\nAHAIDevTools ${version}\n`);
   ok(`Node.js ${process.versions.node}`);
   const git = run("git", ["--version"]);
   git.ok ? ok(git.out) : bad("Git was not found", "install Git, then open a new terminal");
@@ -136,6 +135,7 @@ export function check() {
   info(cli.ok ? `Claude Code in the terminal: ${cli.out.split("\n")[0]}` : "Claude Code in the terminal: not found (not needed for the desktop app)");
   if (uploadedCopies().length) info("An uploaded copy of this plugin is also on your claude.ai account.");
   if (problems) process.exitCode = 1;
+  return problems;
 }
 
 export function uninstallPlugin() {

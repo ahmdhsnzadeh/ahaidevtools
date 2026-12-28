@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -41,7 +41,35 @@ export function node(script, args, { cwd, input = "", env = {} } = {}) {
   const r = spawnSync(process.execPath, [join(repo, script), ...args], { cwd, input, encoding: "utf8", env: { ...process.env, ...env } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
-export const cli = (cwd, args, answers) => node("bin/cli.mjs", args, { cwd, input: answers ?? "", env: answers === undefined ? {} : { AHAIDEVTOOLS_PIPED_ANSWERS: "1" } });
+export const cli = (cwd, args) => node("bin/cli.mjs", args, { cwd });
+
+// Presses keys like a person: each step waits for its question, then sends its keys. null closes the window.
+export const KEY = { down: "\x1b[B", left: "\x1b[D", enter: "\r", space: " ", stop: "\x03" };
+export const wizard = (cwd, args, steps) =>
+  new Promise((done, fail) => {
+    const child = spawn(process.execPath, [join(repo, "bin/cli.mjs"), ...args], { cwd, env: { ...process.env, NO_COLOR: "1", AHAIDEVTOOLS_PIPED_ANSWERS: "1" } });
+    let out = "";
+    let from = 0;
+    let busy = false;
+    const timer = setTimeout(() => (child.kill(), fail(new Error(`No answer to: ${steps[0]?.[0]}\n${out}`))), 10_000);
+    const next = async () => {
+      if (busy || !steps.length || !out.slice(from).includes(steps[0][0])) return;
+      busy = true;
+      const keys = steps.shift().slice(1);
+      for (const k of keys) {
+        await new Promise((r) => setTimeout(r, 60));
+        from = out.length;
+        if (k === null) child.stdin.end();
+        else child.stdin.write(k);
+      }
+      busy = false;
+      if (!steps.length && !child.stdin.writableEnded) child.stdin.end();
+      next();
+    };
+    for (const s of [child.stdout, child.stderr]) s.setEncoding("utf8").on("data", (d) => ((out += d), next()));
+    child.stdin.on("error", () => {});
+    child.on("close", (code) => (clearTimeout(timer), done({ code, out, left: steps.length })));
+  });
 
 export const EXISTING = {
   "package.json": '{"name":"shop","dependencies":{"react":"^19.0.0","tailwindcss":"^3.4.0"},"devDependencies":{"typescript":"^5"},"scripts":{"test":"node -e 0"}}\n',

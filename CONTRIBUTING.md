@@ -15,7 +15,7 @@ Bug reports and ideas are welcome as [issues](https://github.com/ahmdhsnzadeh/ah
 | `.claude-plugin/marketplace.json` | The plugins by other authors, with their fixed commits |
 | `test/` | The tests |
 
-The scripts use Node.js 22 without any dependencies. Please keep it that way.
+The plugin uses Node.js 22 without any dependencies. Please keep it that way. Only the terminal screens (`bin/ui.mjs`) use a package, `@clack/prompts`. Run `npm ci` once before the tests.
 
 ## Test
 
