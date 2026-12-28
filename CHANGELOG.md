@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Setup also ignores the `specs/` folder of earlier versions, if it holds only specs, mockups and screenshots. A folder with your own tests or documents is left alone.
+- Screenshots from building and reviewing go to `.ahaidevtools/screenshots/`, which git ignores.
+
 ## 1.2.0
 
 **Less in git**

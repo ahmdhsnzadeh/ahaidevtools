@@ -191,6 +191,25 @@ test("plans, backups and local files stay out of git, and .gitignore is edited o
   assert.equal(snapshot(dir)[".gitignore"], before[".gitignore"]);
 });
 
+test("the old specs folder is ignored only when everything in it is ours", () => {
+  const spec = { "specs/chat.md": "# Chat\nStatus: approved\n", "specs/chat.mockup.html": "x", "specs/screenshots/375.jpg": "x" };
+  const ignored = (files) => {
+    const dir = project(files);
+    go(dir, { update: false, tools: "none" });
+    return /^specs\/$/m.test(get(dir, ".gitignore"));
+  };
+  assert.equal(ignored(spec), true);
+  assert.equal(ignored({ ...spec, "specs/login.spec.ts": "test" }), false);
+  assert.equal(ignored({ ...spec, "specs/api.md": "# Our API\n" }), false);
+  assert.equal(ignored({ "specs/logo.png": "x" }), false);
+  assert.equal(ignored({}), false);
+  // A project that 1.2.0 already set up gets the line too.
+  const dir = project({});
+  go(dir, { update: false, tools: "none" });
+  for (const [p, text] of Object.entries(spec)) put(dir, p, text);
+  assert.deepEqual(E.makePlan(dir, { update: false }).changes.map((c) => c.path), [".gitignore"]);
+});
+
 test("setup refuses the home folder", () => {
   assert.throws(() => E.makePlan(homedir(), { update: true }), /does not run in/);
   // The same folder, reached through a link.

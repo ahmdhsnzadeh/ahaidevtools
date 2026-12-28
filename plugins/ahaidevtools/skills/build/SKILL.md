@@ -20,6 +20,7 @@ Talk to the user in their language. A name such as `wishlist` means `.ahaidevtoo
 - Work through the steps in order, in this conversation. Do not hand them to subagents.
 - For front-end code, load `ahaidevtools:frontend-rules` before the first edit. For `UI: yes` without a Figma design, also load `ahaidevtools:product-design`.
 - Stay inside the structure in `docs/ai/structure.md`, and reuse what `docs/ai/components.md` lists. A new shared component that the spec does not name needs the user's yes.
+- Save every screenshot in `.ahaidevtools/screenshots/`, never beside the code or the spec. If `.ahaidevtools/.gitignore` does not exist, create it first with the single line `*`.
 - Add no dependency, abstraction or feature that the spec does not ask for.
 - Write tests for the acceptance items that contain logic, if the project has a test setup.
 - After each step run only the checks that concern it. The full set runs by itself when you finish.

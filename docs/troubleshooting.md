@@ -58,13 +58,13 @@ ponytail, taste-skill and TypeScript navigation need the `claude` command. In th
 
 ## Specs from an earlier version are still in git
 
-Before 1.2.0 they were in `specs/`. If that folder holds only specs and mockups, this takes them out of git and keeps the files on your computer:
+Before 1.2.0 they were in `specs/`. Run setup again and answer **No**: it adds `specs/` to `.gitignore` when the folder holds only specs, mockups and screenshots. If they were already committed, this takes them out of git and keeps the files on your computer:
 
 ```bash
 git rm -r --cached specs
 ```
 
-Then add `specs/` to `.gitignore` and commit.
+Then commit. Check the folder first if you also keep your own files in it.
 
 ## The checks do not run
 

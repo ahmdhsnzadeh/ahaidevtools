@@ -1,7 +1,7 @@
 {
   "name": "ahaidevtools",
   "displayName": "AHAIDevTools",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Learns a project once, then plans, builds and reviews features inside its structure, with two human approvals and enforced checks",
   "author": {
     "name": "AH"

@@ -16,6 +16,24 @@ const RULE = ".claude/rules/components.md";
 // Working files that only concern this computer. Git never needs them.
 const PRIVATE = [".ahaidevtools/", `${BACKUPS}/`, ".claude/settings.local.json", ".codegraph/", ".playwright-mcp/"];
 
+// Before 1.2.0 specs were in specs/. Other projects keep tests or documents in a
+// folder with that name, so it counts as ours only if every file in it is.
+function hasOldSpecs(root) {
+  if (kindOf(join(root, "specs")) !== "dir") return false;
+  let found = false;
+  const ours = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).every((e) => {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) return ours(p);
+      if (!e.isFile()) return false;
+      if (/\.mockup\.html$|\.(png|jpe?g|webp)$/i.test(e.name) || e.name === ".DS_Store") return true;
+      const spec = e.name.endsWith(".md") && /^# .*\r?\nStatus: (draft|approved|done)\b/.test(readFileSync(p, "utf8"));
+      found ||= spec;
+      return spec;
+    });
+  return ours(join(root, "specs")) && found;
+}
+
 // ---------------------------------------------------------------- what exists
 
 const SKIP_DIRS = new Set(["node_modules", ".git", ".hg", ".svn", "dist", "build", "out", "coverage", "vendor", "target", "Pods", ".next", ".nuxt", ".turbo", ".cache", ".venv", "venv", "__pycache__", BACKUPS, ".ahaidevtools", ".codegraph", ".playwright-mcp"]);
@@ -337,7 +355,7 @@ export function makePlan(root, { update, tools, keep = [] }) {
   const ignore = read(".gitignore") ?? "";
   const bare = (line) => line.trim().replace(/^\/|\/$/g, "");
   const present = new Set(ignore.split("\n").map(bare));
-  const missing = PRIVATE.filter((p) => !present.has(bare(p)));
+  const missing = [...PRIVATE, ...(hasOldSpecs(root) ? ["specs/"] : [])].filter((p) => !present.has(bare(p)));
   if (missing.length) {
     const eol = ignore.includes("\r\n") ? "\r\n" : "\n";
     const gap = !ignore ? "" : ignore.endsWith("\n") ? eol : eol + eol;
