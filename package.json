@@ -1,0 +1,42 @@
+{
+  "name": "ahaidevtools",
+  "version": "1.0.0",
+  "description": "AHAIDevTools: a Claude Code plugin with interactive project setup. Plans, builds and reviews features inside your project's structure.",
+  "type": "module",
+  "bin": {
+    "ahaidevtools": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "plugins",
+    ".claude-plugin",
+    "README.fa.md",
+    "CHANGELOG.md",
+    "!**/__pycache__",
+    "!**/*.pyc"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "ai-agents",
+    "skills",
+    "ui-ux",
+    "rtl",
+    "persian"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmdhsnzadeh/ahaidevtools.git"
+  },
+  "homepage": "https://github.com/ahmdhsnzadeh/ahaidevtools#readme",
+  "bugs": {
+    "url": "https://github.com/ahmdhsnzadeh/ahaidevtools/issues"
+  }
+}

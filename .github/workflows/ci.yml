@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      published:
+        description: "Test this published version instead of the source"
+        required: false
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm install -g pnpm @anthropic-ai/claude-code
+      - run: claude plugin validate plugins/ahaidevtools
+      - run: claude plugin validate .
+      - run: node test/package.mjs npm ${{ inputs.published }}
+      - run: node test/package.mjs pnpm ${{ inputs.published }}

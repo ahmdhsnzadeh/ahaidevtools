@@ -1,0 +1,30 @@
+{
+  "name": "AHAIDevTools",
+  "description": "Personal development workflow for Claude Code",
+  "owner": { "name": "AH" },
+  "plugins": [
+    {
+      "name": "ahaidevtools",
+      "source": "./plugins/ahaidevtools",
+      "description": "Learns a project once, then plans, builds and reviews features inside its structure"
+    },
+    {
+      "name": "ponytail",
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      "description": "Smallest complete change, by Dietrich Gebert (pinned to a reviewed version)"
+    },
+    {
+      "name": "taste-skill",
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/taste-skill",
+        "sha": "033b4aa63209158a6a8dd90c8a20bc2e782efbca"
+      },
+      "description": "Original marketing pages without a ready design, by Leonxlnx (pinned version)"
+    }
+  ]
+}
