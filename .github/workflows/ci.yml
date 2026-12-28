@@ -28,4 +28,6 @@ jobs:
       - run: claude plugin validate plugins/ahaidevtools
       - run: claude plugin validate .
       - run: node test/package.mjs npm ${{ inputs.published }}
-      - run: node test/package.mjs pnpm ${{ inputs.published }}
+      # Also after a failed npm test, so one run shows both results.
+      - if: ${{ !cancelled() }}
+        run: node test/package.mjs pnpm ${{ inputs.published }}

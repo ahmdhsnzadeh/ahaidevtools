@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -28,7 +28,10 @@ try {
     process.on("exit", () => rmSync(out, { recursive: true, force: true }));
     run("npm", ["pack", "--silent", "--pack-destination", out], repo);
     const tgz = join(out, readdirSync(out).find((f) => f.endsWith(".tgz")));
-    const list = spawnSync("tar", ["-tzf", tgz.replaceAll("\\", "/").replace(/^[A-Za-z]:/, "")], { encoding: "utf8", cwd: windows ? `${tgz.slice(0, 2)}\\` : undefined }).stdout.split(/\r?\n/).filter(Boolean);
+    // Only the file name, from its own folder: Git's tar on Windows misreads full paths.
+    const tar = spawnSync("tar", ["-tzf", basename(tgz)], { encoding: "utf8", cwd: out });
+    assert.equal(tar.status, 0, `tar: ${tar.stderr} ${tar.error ?? ""}`);
+    const list = tar.stdout.split(/\r?\n/).filter(Boolean);
     assert.ok(list.length > 50, "the package has its files");
     for (const f of [".claude-plugin/marketplace.json", "plugins/ahaidevtools/.claude-plugin/plugin.json", "plugins/ahaidevtools/hooks/hooks.json", "README.md", "LICENSE"]) assert.ok(list.includes(`package/${f}`), `${f} is packed`);
     const strange = list.filter((f) => /(__pycache__|\.pyc$|\.env|\.npmrc|\/test\/|\.zip$|\.tgz$|settings\.local|\.git\/|\/docs\/)/.test(f));
@@ -65,6 +68,10 @@ try {
   start(["uninstall", "--yes"], empty);
   assert.ok(!existsSync(join(env.CLAUDE_CONFIG_DIR, "ahaidevtools")));
   console.log(`PASS: ${manager}, ${spec.split("/").pop()}`);
+} catch (e) {
+  // Shown on the run's page, so the reason is readable without the full log.
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=package test (${manager})::${String(e.stack ?? e).slice(0, 3500).replaceAll("%", "%25").replaceAll("\r", "").replaceAll("\n", "%0A")}`);
+  throw e;
 } finally {
   rmSync(base, { recursive: true, force: true, maxRetries: 3 });
 }
