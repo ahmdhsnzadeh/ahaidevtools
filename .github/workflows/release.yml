@@ -1,0 +1,40 @@
+# Publishes to npm when a tag such as v1.0.1 is pushed, then creates the GitHub
+# release. npm trusts this file by name (trusted publishing), so no token is
+# stored. Renaming this file breaks publishing until npm's setting is changed.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # proves to npm which repository and workflow this is
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The tag and both version numbers must agree
+        run: node test/version.mjs "$GITHUB_REF_NAME"
+      - run: npm install -g npm@12
+      - run: npm publish --access public
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          node test/version.mjs "$GITHUB_REF_NAME" --notes > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "AHAIDevTools $GITHUB_REF_NAME" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

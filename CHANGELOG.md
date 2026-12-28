@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1
+
+**Documentation**
+- Complete guides for setup, daily use, tools, commands and problems, and a complete guide in Persian.
+- Pages about security and privacy, and about contributing.
+
+**Changed**
+- The npm page, the plugin and the GitHub repository link to each other.
+- New versions are tested and published from GitHub, with npm's proof of where the package was built.
+
+The plugin itself works as in 1.0.0.
+
 ## 1.0.0
 
 First version on npm, under the new name AHAIDevTools (before: AHDevelopTools).

@@ -1,10 +1,23 @@
 {
   "name": "ahaidevtools",
   "displayName": "AHAIDevTools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Learns a project once, then plans, builds and reviews features inside its structure, with two human approvals and enforced checks",
-  "author": { "name": "AH" },
+  "author": {
+    "name": "AH"
+  },
   "license": "MIT",
-  "engines": { "claude-code": ">=2.1.273" },
-  "keywords": ["workflow", "frontend", "ui-ux", "code-review", "persian", "rtl"]
+  "engines": {
+    "claude-code": ">=2.1.273"
+  },
+  "keywords": [
+    "workflow",
+    "frontend",
+    "ui-ux",
+    "code-review",
+    "persian",
+    "rtl"
+  ],
+  "homepage": "https://github.com/ahmdhsnzadeh/ahaidevtools#readme",
+  "repository": "https://github.com/ahmdhsnzadeh/ahaidevtools"
 }

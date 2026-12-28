@@ -1,7 +1,7 @@
 {
   "name": "ahaidevtools",
-  "version": "1.0.0",
-  "description": "AHAIDevTools: a Claude Code plugin with interactive project setup. Plans, builds and reviews features inside your project's structure.",
+  "version": "1.0.1",
+  "description": "Claude Code plugin with interactive setup: learns your project once, then plans, builds and reviews features inside its structure.",
   "type": "module",
   "bin": {
     "ahaidevtools": "bin/cli.mjs"
@@ -22,13 +22,22 @@
     "test": "node --test test/*.test.mjs"
   },
   "keywords": [
+    "claude",
     "claude-code",
     "claude-code-plugin",
+    "anthropic",
     "ai-agents",
-    "skills",
+    "agent-skills",
+    "code-review",
+    "developer-tools",
+    "mcp",
+    "codegraph",
     "ui-ux",
+    "react",
+    "typescript",
     "rtl",
-    "persian"
+    "persian",
+    "farsi"
   ],
   "license": "MIT",
   "repository": {
