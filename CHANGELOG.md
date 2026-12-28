@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+Only the documentation changed: a full guide to installing and using the plugin, with examples, on GitHub and npm. The plugin works as in 1.2.1.
+
 ## 1.2.1
 
 - Setup also ignores the `specs/` folder of earlier versions, if it holds only specs, mockups and screenshots. A folder with your own tests or documents is left alone.
