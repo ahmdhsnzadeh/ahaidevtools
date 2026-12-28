@@ -10,21 +10,7 @@ It works in new and existing projects, in the terminal and in the Claude desktop
 
 **[راهنمای فارسی](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.fa.md)** · [Documentation](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/README.md) · [Changelog](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/CHANGELOG.md) · [Report a problem](https://github.com/ahmdhsnzadeh/ahaidevtools/issues)
 
-## Install
-
-You need [Node.js](https://nodejs.org) 22 or newer, [Git](https://git-scm.com), and Claude Code or the Claude desktop app. Open a terminal in your project folder and run one of these:
-
-```bash
-npx ahaidevtools
-```
-
-```bash
-pnpm dlx ahaidevtools
-```
-
-This installs the plugin for you on this computer, then sets up the project. Afterwards close Claude completely and open it again.
-
-Do not add the package to your project with `npm install`. It is a setup command, not a library.
+**Contents:** [What you get](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#what-you-get) · [Install](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#install) · [Set up a project](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#set-up-a-project) · [Example](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#example-a-feature-from-idea-to-commit) · [More examples](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#more-examples) · [Git and teams](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#git-teams-and-other-computers) · [Commands](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#commands) · [Problems](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/README.md#problems)
 
 ## What you get
 
@@ -35,26 +21,188 @@ Do not add the package to your project with `npm install`. It is a setup command
 - **Skills** for UI/UX design, React and TypeScript, and Persian writing with right-to-left layout.
 - **Optional tools**: CodeGraph, Playwright, Figma, shadcn/ui, Tailwind CSS docs, TypeScript navigation, ponytail and taste-skill.
 
-## Use
+## Install
 
-| Step | In Claude | You |
-|---|---|---|
-| Plan | `/ahaidevtools:plan` and the task | answer questions, **first approval** |
-| New conversation | `/clear`, or a new session in the app | |
-| Build and review | `/ahaidevtools:build name` | **second approval** |
+You need [Node.js](https://nodejs.org) 22 or newer, [Git](https://git-scm.com), and Claude Code or the Claude desktop app.
 
-A change to one or two files does not need a plan. Ask for it directly. After large changes, run `/ahaidevtools:init refresh` to update the documentation.
+**1. Open a terminal in your project folder and run one of these:**
+
+```bash
+npx ahaidevtools@latest
+```
+
+```bash
+pnpm dlx ahaidevtools@latest
+```
+
+This installs the plugin on this computer, then sets up the project.
+
+**2. Close Claude completely and open it again.** The terminal and the desktop app share their settings, so one installation is enough for both.
+
+**3. Check the result:**
+
+```bash
+npx ahaidevtools@latest check
+```
+
+Do not add the package to your project with `npm install`. It is a setup command, not a library.
+
+## Set up a project
+
+Do this once per project, in the terminal with the command above, or in Claude:
+
+```
+/ahaidevtools:init
+```
+
+| Question | Your choice |
+|---|---|
+| Do you want to update the project? | **No** keeps your AI files and only adds what is needed. **Yes** removes the old AI documentation and settings, after a backup, and starts from scratch. If you are not sure, choose **No** |
+| Which tools do you want? | The recommended ones are ticked. In the terminal: arrow keys to move, Space to tick, Enter to continue |
+| Make these changes? | Read the list of files, then confirm. Source code is never touched |
+
+Then Claude reads your code and writes `AGENTS.md` and `docs/ai/`. Read them and correct what is wrong, because later work relies on them. Commit the new files.
+
+## Example: a feature from idea to commit
+
+Commands that start with `/` go in the message box in Claude, not in the terminal. In the desktop app, use a **Local** session on your project folder.
+
+### 1. Plan
+
+```
+/ahaidevtools:plan Signed-in customers can save products from the product page
+and see them on a wishlist page. Use the existing product card.
+```
+
+Claude looks at your code and asks what only you can decide, for example whether guests can save products too. Then it writes a short spec, and a mockup if there is no design. **Approve it, or say what to change.** No feature code is written yet.
+
+A shortened spec:
+
+```markdown
+# Wishlist
+Status: approved
+UI: yes
+
+## Goal
+Signed-in customers can save products and find them again.
+
+## Steps
+1. Add the wishlist API functions in src/api/wishlist.ts
+2. Add a save button to ProductCard
+3. Add the wishlist page and its route
+
+## Acceptance
+- [ ] A saved product is still there after a reload
+- [ ] An empty wishlist shows a link to the shop
+```
+
+### 2. Start a new conversation
+
+Type `/clear`, or open a new session on the same folder in the desktop app. The spec is saved in a file, and a clean conversation uses fewer tokens.
+
+### 3. Build
+
+```
+/ahaidevtools:build wishlist
+```
+
+Claude works on a separate branch, follows the steps, runs your checks and has the result reviewed. Without a name, it lists the approved specs.
+
+### 4. Try it and approve
+
+Claude reports what it built, the result of each check, and what it could not verify. **It commits only after your yes, and asks again before it pushes.**
+
+## More examples
+
+A small change needs no plan. Just ask:
+
+```
+Change the "Buy" button to "Add to cart" on the product page.
+```
+
+Change a spec before it is built:
+
+```
+/ahaidevtools:plan wishlist: also allow guests, and keep their list in the browser
+```
+
+Build from a Figma design, with the Figma tool chosen in setup. Put your own link in place of the example:
+
+```
+/ahaidevtools:plan build the checkout page from https://www.figma.com/design/...
+```
+
+Review a screen:
+
+```
+/ahaidevtools:product-design review the checkout page and list its problems
+```
+
+Review a component:
+
+```
+/ahaidevtools:frontend-rules review src/components/ProductCard.tsx
+```
+
+Correct Persian text:
+
+```
+/ahaidevtools:persian-writing correct the text on the login page
+```
+
+Update the project documentation after large changes:
+
+```
+/ahaidevtools:init refresh
+```
+
+Choose which commands must pass before Claude may finish, in `.claude/ahaidevtools.json`:
+
+```json
+{
+  "version": 1,
+  "checks": ["npm run typecheck", "npm run lint", "npm test"],
+  "docs": "done"
+}
+```
+
+Claude asks once on each computer before it runs them.
+
+## Git, teams and other computers
+
+| Goes to git | Stays on your computer |
+|---|---|
+| `AGENTS.md`, `CLAUDE.md`, `docs/ai/` | The plugin itself |
+| `.mcp.json`, and the shared settings in `.claude/` | `.claude/settings.local.json` |
+| `.gitignore`, with the lines that setup adds | Specs, mockups, screenshots and backups |
+
+On another computer, or for a teammate, the project is already set up. Only install the plugin:
+
+```bash
+npx ahaidevtools@latest install
+```
+
+Then restart Claude. If the project uses CodeGraph or extra plugins such as ponytail, run `/ahaidevtools:init` once there and answer **No**, so that they are installed too.
 
 ## Commands
+
+Each one also works with `pnpm dlx` in place of `npx`.
 
 | Command | What it does |
 |---|---|
 | `npx ahaidevtools` | Install or update the plugin, then set up this project |
-| `npx ahaidevtools@latest install` | Update the plugin only |
+| `npx ahaidevtools@latest install` | Install or update the plugin only |
 | `npx ahaidevtools setup` | Set up this project only |
 | `npx ahaidevtools check` | Show what is missing and how to fix it |
+| `npx ahaidevtools backups` | List the backups in this project |
 | `npx ahaidevtools restore` | Bring back the files from before setup |
 | `npx ahaidevtools uninstall` | Remove the plugin. Project files stay |
+
+See what setup would do, without changing anything:
+
+```bash
+npx ahaidevtools setup --update no --dry-run
+```
 
 Without questions, for example in a script:
 
@@ -63,6 +211,17 @@ npx ahaidevtools --update no --tools recommended --yes
 ```
 
 All options are in the [command reference](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/commands.md).
+
+## Problems
+
+| Problem | Solution |
+|---|---|
+| The commands do not appear in Claude | Close Claude completely and open it again. In the desktop app, use a **Local** session |
+| pnpm starts an old version | `pnpm --config.dlxCacheMaxAge=0 dlx ahaidevtools@latest install` |
+| The checks do not run | The project must be a git repository, and you must have agreed to the checks |
+| You want everything back as it was | First `npx ahaidevtools restore`, then `npx ahaidevtools uninstall` |
+
+More on the [problems page](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/troubleshooting.md).
 
 ## Documentation
 
