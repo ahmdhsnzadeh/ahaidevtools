@@ -24,6 +24,16 @@ npx ahaidevtools@latest install
 
 Then restart Claude.
 
+## pnpm starts an old version
+
+`pnpm dlx` reuses its saved copy for about a day, even with `@latest`. This command gets a new one:
+
+```bash
+pnpm --config.dlxCacheMaxAge=0 dlx ahaidevtools@latest
+```
+
+The first line shows the version.
+
 ## pnpm warns about a very new version
 
 pnpm can hold back versions that were published recently. Wait a day, or use `npx`.
