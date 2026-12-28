@@ -36,8 +36,9 @@ export function gitRoot(cwd) {
 }
 
 // Setup must never run on the home folder or a drive root.
-// Links and, on Windows, upper and lower case must not hide the home folder.
-const real = (p) => {
+// Links and, on Windows, slashes and upper or lower case can spell one folder in
+// several ways. They must not hide the home folder either.
+export const real = (p) => {
   let r = resolve(p);
   try {
     r = realpathSync.native(r);

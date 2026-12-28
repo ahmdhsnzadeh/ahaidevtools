@@ -88,6 +88,19 @@ test("install replaces the old version, is repeatable, and uninstall cleans up",
   assert.equal(run("install").code, 0);
   assert.equal(backups(), count, "no new backup when nothing changes");
   assert.equal(cli(dir, ["check"]).code, 0);
+  // Claude Code can spell the same folder differently, as it does on Windows.
+  const file = JSON.parse(get(conf, "settings.json"));
+  const place = file.extraKnownMarketplaces.AHAIDevTools.source;
+  place.path = process.platform === "win32" ? place.path.replaceAll("/", "\\") : `${place.path}/../marketplace`;
+  put(conf, "settings.json", JSON.stringify(file));
+  assert.equal(cli(dir, ["check"]).code, 0);
+  assert.equal(run("install").code, 0);
+  assert.equal(backups(), count, "another spelling is not a change");
+  place.path = dir;
+  put(conf, "settings.json", JSON.stringify(file));
+  assert.match(cli(dir, ["check"]).out, /point to another folder/);
+  assert.equal(run("install").code, 0);
+  assert.equal(cli(dir, ["check"]).code, 0, "install repairs a wrong folder");
   assert.equal(run("uninstall").code, 0);
   assert.deepEqual(JSON.parse(get(conf, "settings.json")).enabledPlugins, { "x@y": true });
   assert.ok(!existsSync(join(conf, "ahaidevtools")));

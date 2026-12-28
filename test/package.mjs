@@ -58,6 +58,11 @@ try {
   start(["restore", "--yes"], empty);
   assert.ok(!existsSync(join(empty, "AGENTS.md")));
   assert.match(start(["check"], empty), /plugin is on/);
+  const backups = () => readdirSync(env.CLAUDE_CONFIG_DIR).filter((f) => f.startsWith("settings.json.backup")).length;
+  const count = backups();
+  start(["install"], empty);
+  assert.equal(backups(), count, "installing again changes no settings");
+  assert.match(start(["check"], empty), /plugin is on/);
 
   if (spawnSync(windows ? "claude --version" : "claude", windows ? [] : ["--version"], { shell: windows }).status === 0) {
     assert.match(run("claude", ["plugin", "list"], empty), /ahaidevtools@AHAIDevTools/);

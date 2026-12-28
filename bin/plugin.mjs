@@ -5,7 +5,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync,
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { configDir, homeDir, parseJson, readJson } from "../plugins/ahaidevtools/scripts/lib/common.mjs";
+import { configDir, homeDir, parseJson, readJson, real } from "../plugins/ahaidevtools/scripts/lib/common.mjs";
 import { hasClaude, run } from "../plugins/ahaidevtools/scripts/lib/steps.mjs";
 
 const NAME = "AHAIDevTools";
@@ -16,6 +16,8 @@ const settingsPath = join(configDir(), "settings.json");
 // npx and pnpm dlx run from a cache that is cleaned, so Claude gets its own copy.
 const marketplace = join(homeDir(), "marketplace");
 const forClaude = marketplace.replaceAll("\\", "/");
+// Claude Code may save the same folder with other slashes than we wrote.
+const isOurs = (entry) => entry?.source?.source === "directory" && typeof entry.source.path === "string" && real(entry.source.path) === real(marketplace);
 export const version = readJson(join(source, "package.json"), {}).version;
 
 const ok = (t) => console.log(`[ OK ] ${t}`);
@@ -87,7 +89,7 @@ export function installPlugin() {
   const carried = ["ponytail", "taste-skill"].filter((p) => before.enabledPlugins?.[`${p}@${OLD[0]}`] === true);
   const hadOld = OLD.filter((n) => before.extraKnownMarketplaces?.[n]);
   for (const n of OLD) drop(next, n);
-  next.extraKnownMarketplaces = { ...next.extraKnownMarketplaces, [NAME]: { source: { source: "directory", path: forClaude } } };
+  if (!isOurs(next.extraKnownMarketplaces?.[NAME])) next.extraKnownMarketplaces = { ...next.extraKnownMarketplaces, [NAME]: { source: { source: "directory", path: forClaude } } };
   next.enabledPlugins = { ...next.enabledPlugins, [ID]: true };
   for (const p of carried) next.enabledPlugins[`${p}@${NAME}`] = true;
 
@@ -122,7 +124,10 @@ export function check() {
   const plugin = join(marketplace, "plugins", "ahaidevtools");
   const installed = readJson(join(plugin, ".claude-plugin", "plugin.json"), {}).version;
   installed ? ok(`Plugin files, version ${installed}`) : bad("The plugin files are missing", "npx ahaidevtools@latest install");
-  s.extraKnownMarketplaces?.[NAME]?.source?.path === forClaude && s.enabledPlugins?.[ID] === true ? ok("The plugin is on in Claude's settings") : bad("The plugin is off in Claude's settings", "npx ahaidevtools@latest install");
+  const entry = s.extraKnownMarketplaces?.[NAME];
+  if (s.enabledPlugins?.[ID] !== true) bad("The plugin is off in Claude's settings", "npx ahaidevtools@latest install");
+  else if (!isOurs(entry)) bad(`Claude's settings point to another folder: ${entry?.source?.path ?? "none"}, not ${forClaude}`, "npx ahaidevtools@latest install");
+  else ok("The plugin is on in Claude's settings");
   if (installed) {
     const hook = spawnSync(process.execPath, [join(plugin, "scripts", "checks.mjs"), "stop"], { input: "{}", encoding: "utf8" });
     hook.status === 0 ? ok("The automatic checks can run") : bad("The automatic checks cannot run", hook.stderr);
