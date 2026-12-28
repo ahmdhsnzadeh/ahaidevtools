@@ -72,6 +72,8 @@ Finally:
 | `.claude/rules/components.md` | Reminds Claude to reuse components | yes |
 | `.mcp.json` | The chosen servers | yes |
 | `.claude/settings.local.json` | Extra plugins, only for you | no |
+| `.gitignore` | A few lines that keep plans, backups and local files out of git | yes |
+| `.ahaidevtools/` | Plans and mockups, made later by `/ahaidevtools:plan` | no, git ignores it |
 | `.ahaidevtools-backup/` | Backups | no, git ignores it |
 
 Which of them appear depends on the tools you choose.

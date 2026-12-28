@@ -1,13 +1,13 @@
 ---
 description: Build an approved spec, run the checks, get it reviewed, and hand it over for final approval.
-argument-hint: specs/<name>.md
+argument-hint: <spec name>
 disable-model-invocation: true
 model: sonnet
 ---
 
 Spec: $ARGUMENTS
 
-Talk to the user in their language. If no spec was named, list the approved ones in `specs/` and ask which. If its status is not `approved`, say so and stop.
+Talk to the user in their language. A name such as `wishlist` means `.ahaidevtools/specs/wishlist.md`; earlier versions used `specs/`. Git ignores that folder, so list it with `ls`, and in a git worktree look in the main checkout, the first path of `git worktree list`. If no spec was named, list the approved ones and ask which. If its status is not `approved`, say so and stop.
 
 ## 1. Prepare
 
@@ -41,7 +41,7 @@ There is no round 3. Whatever is still open goes to the user as a question.
 
 ## 4. Second approval
 
-If this work added, moved or removed a shared component, hook, folder or API function, update that line in `docs/ai/`.
+If this work added, moved or removed a shared component, hook, folder or API function, update that line in `docs/ai/`. Otherwise leave the documentation alone.
 
 Tick the acceptance items that you have evidence for, then stop any server you started and report briefly:
 
@@ -51,4 +51,4 @@ Tick the acceptance items that you have evidence for, then stop any server you s
 - anything not verified, said plainly
 - for UI, where the screenshots are
 
-Then ask whether to commit. Do not commit, push or open a merge request before the user says yes. After a yes, commit, set the spec to `Status: done`, and ask separately before pushing or opening a merge request.
+Then ask whether to commit. Do not commit, push or open a merge request before the user says yes. After a yes, make one commit with only the files of this work: code, tests and the `docs/ai/` lines it changed. Never add specs, mockups, screenshots, reports or backups, and write no summary files. Set the spec to `Status: done`, and ask separately before pushing or opening a merge request.

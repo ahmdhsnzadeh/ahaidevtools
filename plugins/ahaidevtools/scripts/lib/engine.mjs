@@ -13,10 +13,12 @@ const START = "<!-- ahaidevtools:start -->";
 const END = "<!-- ahaidevtools:end -->";
 const DOCS = ["docs/ai/structure.md", "docs/ai/components.md", "docs/ai/api.md"];
 const RULE = ".claude/rules/components.md";
+// Working files that only concern this computer. Git never needs them.
+const PRIVATE = [".ahaidevtools/", `${BACKUPS}/`, ".claude/settings.local.json", ".codegraph/", ".playwright-mcp/"];
 
 // ---------------------------------------------------------------- what exists
 
-const SKIP_DIRS = new Set(["node_modules", ".git", ".hg", ".svn", "dist", "build", "out", "coverage", "vendor", "target", "Pods", ".next", ".nuxt", ".turbo", ".cache", ".venv", "venv", "__pycache__", BACKUPS, ".codegraph"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".hg", ".svn", "dist", "build", "out", "coverage", "vendor", "target", "Pods", ".next", ".nuxt", ".turbo", ".cache", ".venv", "venv", "__pycache__", BACKUPS, ".ahaidevtools", ".codegraph", ".playwright-mcp"]);
 const AI_FILES = new Set(["CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md", "AGENT.md", "GEMINI.md", "QWEN.md", ".cursorrules", ".cursorignore", ".windsurfrules", ".clinerules", ".roorules", ".goosehints", ".mcp.json", "opencode.json", "opencode.jsonc", ".aider.conf.yml"]);
 const AI_DIRS = new Set([".claude", ".cursor", ".windsurf", ".opencode", ".agents", ".codex", ".gemini", ".qwen", ".kiro", ".roo", ".clinerules", ".continue", ".augment", ".trae", ".junie", "ai-docs"]);
 const AI_PATHS = /^(docs\/ai|\.github\/(instructions|prompts|chatmodes|agents))$/;
@@ -331,6 +333,16 @@ export function makePlan(root, { update, tools, keep = [] }) {
   if (on("component-rule")) {
     if (read(RULE) === null) write(RULE, RULE_TEXT);
   } else if (was("component-rule") && read(RULE) === RULE_TEXT) layer.set(RULE, null);
+
+  const ignore = read(".gitignore") ?? "";
+  const bare = (line) => line.trim().replace(/^\/|\/$/g, "");
+  const present = new Set(ignore.split("\n").map(bare));
+  const missing = PRIVATE.filter((p) => !present.has(bare(p)));
+  if (missing.length) {
+    const eol = ignore.includes("\r\n") ? "\r\n" : "\n";
+    const gap = !ignore ? "" : ignore.endsWith("\n") ? eol : eol + eol;
+    write(".gitignore", `${ignore}${gap}${["# AHAIDevTools: plans, backups and local files", ...missing].join(eol)}${eol}`);
+  }
 
   // Written last, because it marks the project as set up.
   const pending = [...DOCS, "AGENTS.md"].some((p) => read(p)?.includes(PENDING));

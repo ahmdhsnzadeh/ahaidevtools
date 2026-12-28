@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -173,6 +174,21 @@ test("backups are hidden from git", () => {
   const r = go(dir, { update: true, tools: "none" });
   assert.equal(get(dir, ".ahaidevtools-backup/.gitignore"), "*\n");
   assert.equal(get(dir, `${r.backup}/files/.claude/settings.local.json`), EXISTING[".claude/settings.local.json"]);
+});
+
+test("plans, backups and local files stay out of git, and .gitignore is edited once", () => {
+  const dir = project({ ...EXISTING, ".gitignore": "node_modules\r\n/.codegraph" });
+  const before = snapshot(dir);
+  go(dir, { update: false, tools: "all" });
+  for (const p of [".ahaidevtools/specs/a.md", ".codegraph/db", ".playwright-mcp/page.png"]) put(dir, p, "x");
+  const seen = spawnSync("git", ["status", "--porcelain", "-uall"], { cwd: dir, encoding: "utf8" }).stdout;
+  assert.doesNotMatch(seen, /\.ahaidevtools\/|backup|settings\.local|codegraph|playwright-mcp/);
+  assert.match(seen, /docs\/ai\/structure\.md/);
+  const text = get(dir, ".gitignore");
+  assert.ok(text.startsWith("node_modules\r\n/.codegraph\r\n") && text.match(/codegraph/g).length === 1 && !/[^\r]\n/.test(text));
+  assert.equal(E.makePlan(dir, { update: false, tools: "all" }).changes.length, 0);
+  E.restore(dir);
+  assert.equal(snapshot(dir)[".gitignore"], before[".gitignore"]);
 });
 
 test("setup refuses the home folder", () => {

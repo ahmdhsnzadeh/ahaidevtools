@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+**Less in git**
+- Specs and mockups are in `.ahaidevtools/specs/`, which git ignores. Before, they were in `specs/`.
+- Setup adds plans, backups, local settings and the working folders of CodeGraph and Playwright to `.gitignore`, once.
+- Each feature is one commit with only code, tests and the documentation lines that changed.
+
+**Changed**
+- `/ahaidevtools:build` takes just the name: `/ahaidevtools:build wishlist`. Specs in the old folder still work.
+
 ## 1.1.0
 
 **New terminal screens**

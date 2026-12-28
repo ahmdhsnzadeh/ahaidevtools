@@ -56,6 +56,16 @@ A file changed between the list and your confirmation. Run setup again and look 
 
 ponytail, taste-skill and TypeScript navigation need the `claude` command. In the desktop app, add them with the **+** button, under Plugins.
 
+## Specs from an earlier version are still in git
+
+Before 1.2.0 they were in `specs/`. If that folder holds only specs and mockups, this takes them out of git and keeps the files on your computer:
+
+```bash
+git rm -r --cached specs
+```
+
+Then add `specs/` to `.gitignore` and commit.
+
 ## The checks do not run
 
 - The project must be a git repository.

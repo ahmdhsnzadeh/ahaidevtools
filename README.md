@@ -41,7 +41,7 @@ Do not add the package to your project with `npm install`. It is a setup command
 |---|---|---|
 | Plan | `/ahaidevtools:plan` and the task | answer questions, **first approval** |
 | New conversation | `/clear`, or a new session in the app | |
-| Build and review | `/ahaidevtools:build specs/name.md` | **second approval** |
+| Build and review | `/ahaidevtools:build name` | **second approval** |
 
 A change to one or two files does not need a plan. Ask for it directly. After large changes, run `/ahaidevtools:init refresh` to update the documentation.
 

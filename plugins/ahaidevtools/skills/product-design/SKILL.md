@@ -43,7 +43,7 @@ A small change to an existing screen needs only steps 6 and 7.
 
 ## Making a mockup
 
-For the plan stage, draw one self-contained HTML file at `specs/<short-name>.mockup.html`, with no build step. Use the project's real token values and realistic content. Show the main screen at phone and desktop width, and the states that matter below it. Offer one direction with its reason, and two only if the choice is truly open.
+For the plan stage, draw one self-contained HTML file at `.ahaidevtools/specs/<short-name>.mockup.html`, with no build step. Use the project's real token values and realistic content. Show the main screen at phone and desktop width, and the states that matter below it. Offer one direction with its reason, and two only if the choice is truly open.
 
 ## Explaining a choice
 

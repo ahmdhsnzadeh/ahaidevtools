@@ -88,7 +88,7 @@ function fingerprint(root) {
     if (files === null) return null;
     const code = files.split("\0").filter((line) => {
       const path = line.split("\t")[1];
-      return path && !/\.md$/i.test(path) && !/^(\.claude|specs|\.codegraph)\//.test(path);
+      return path && !/\.md$/i.test(path) && !/^(\.claude|\.ahaidevtools|specs|\.codegraph)\//.test(path);
     });
     return sha(code.join("\0"));
   } finally {

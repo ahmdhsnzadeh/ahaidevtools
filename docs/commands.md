@@ -58,7 +58,7 @@ The exit code is 0 when everything went well and 1 when it did not.
 | `/ahaidevtools:init docs` | Writes the project documentation after setup |
 | `/ahaidevtools:init refresh` | Updates the documentation |
 | `/ahaidevtools:plan <task>` | Writes a spec for your approval |
-| `/ahaidevtools:build specs/<name>.md` | Builds, checks and reviews an approved spec |
+| `/ahaidevtools:build <name>` | Builds, checks and reviews an approved spec |
 
 ## `.claude/ahaidevtools.json`
 

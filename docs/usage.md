@@ -8,7 +8,7 @@
 /ahaidevtools:plan add a wishlist to the product page
 ```
 
-Claude looks at the code and the closest existing example, asks what only you can decide, and writes a short spec in `specs/`. If the feature has a visible interface and there is no design, it also makes a mockup.
+Claude looks at the code and the closest existing example, asks what only you can decide, and writes a short spec in `.ahaidevtools/specs/`, which stays on your computer. If the feature has a visible interface and there is no design, it also makes a mockup.
 
 **First approval:** read the summary and approve it, or say what to change.
 
@@ -19,7 +19,7 @@ Use `/clear` in the terminal, or a new session on the same folder in the desktop
 ### 3. Build
 
 ```
-/ahaidevtools:build specs/wishlist.md
+/ahaidevtools:build wishlist
 ```
 
 Claude works through the steps on a separate branch, reuses your components, and asks when the spec does not fit. Then reviewers look at the result: one at the code, and for visible work one at the running interface at three widths. There are at most two review rounds.
@@ -29,6 +29,10 @@ Claude works through the steps on a separate branch, reuses your components, and
 ### When you do not need a plan
 
 For a small change to one or two files, ask directly. The automatic checks still run.
+
+## What goes to git
+
+Each feature is one commit with the code, its tests and the lines of `docs/ai/` that really changed. Specs, mockups, backups, screenshots and local settings never go to git: setup adds them to `.gitignore` once. You can delete finished specs from `.ahaidevtools/specs/` at any time.
 
 ## Keeping the documentation current
 
@@ -55,7 +59,7 @@ They run when Claude wants to finish and code has changed since the last check. 
 - **You agree once.** The commands come from the repository, so Claude asks before it uses a new or changed list on your computer. Until then they do not run, and you are told so.
 - **They need git.** Without a git repository, no checks run.
 - **They must finish by themselves.** No watch mode and no development server. Each command may take up to five minutes.
-- Changes to Markdown files, `specs/` and `.claude/` do not start them.
+- Changes to Markdown files, specs and `.claude/` do not start them.
 
 Edit the list by hand at any time. An empty list, `[]`, turns the checks off.
 

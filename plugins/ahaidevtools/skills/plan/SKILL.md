@@ -11,7 +11,7 @@ Produce a spec that another session can build from without seeing this conversat
 
 If the task changes a user flow or is still vague, load `ahaidevtools:product-design` before step 1.
 
-If the task names an existing file in `specs/`, revise that file and set its status back to `draft`.
+If the task names an existing spec in `.ahaidevtools/specs/` (or `specs/`, from an earlier version), revise that file and set its status back to `draft`.
 
 ## 1. Look
 
@@ -28,7 +28,9 @@ Use AskUserQuestion for decisions that would change the result and that the code
 - **A design exists** (Figma link, image, mockup): read it once and record in the spec what the builder needs: layout, spacing, colors as project tokens, every state, and behaviour at each width. Keep the link.
 - **No design exists**: load the `ahaidevtools:product-design` skill, make a mockup as it describes, and get it approved together with the spec.
 
-## 4. Write `specs/<short-name>.md`
+## 4. Write `.ahaidevtools/specs/<short-name>.md`
+
+Specs and mockups are working files for this computer and stay out of git. If `.ahaidevtools/.gitignore` does not exist, create it first with the single line `*`.
 
 ```markdown
 # <Title>
@@ -65,4 +67,4 @@ Keep it under about 80 lines. If it needs more, split the task into several spec
 
 Show the user a short summary: the goal, the main decisions, the steps, and anything risky. Then use AskUserQuestion to ask whether to approve or change it. Apply changes and ask again.
 
-Only after they approve, set `Status: approved`. Then tell them to start a clean session (`/clear` in the terminal, a new session on the same folder in the desktop app), followed by `/ahaidevtools:build specs/<short-name>.md`. The clean session keeps token use low. Do not start building here.
+Only after they approve, set `Status: approved`. Then tell them to start a clean session (`/clear` in the terminal, a new session on the same folder in the desktop app), followed by `/ahaidevtools:build <short-name>`. The clean session keeps token use low. Do not start building here.
