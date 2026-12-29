@@ -11,7 +11,7 @@ import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONFIG, LEGACY_CONFIGS, MANIFESTS, checksOf, git, gitRoot, isEmptyProject, isTrusted, readJson, resultPath, sha, skipPath, unsafeRoot } from "./lib/common.mjs";
+import { CONFIG, HOME, LEGACY_CONFIGS, MANIFESTS, OLD_BACKUPS, OLD_DOCS, OLD_WORK, checksOf, git, gitRoot, isEmptyProject, isTrusted, readJson, resultPath, sha, skipPath, unsafeRoot } from "./lib/common.mjs";
 
 const MAX_BLOCKS = 3;
 const OUTPUT_LINES = 60;
@@ -79,7 +79,8 @@ function setupNotice(cwd, project) {
         `Only after a yes, run: node "${setupScript}" trust. ${quiet}`,
     ];
   }
-  return null;
+  const old = [OLD_WORK, OLD_BACKUPS, `${OLD_DOCS}/structure.md`].some((p) => existsSync(join(root, p)));
+  return old ? [`AHAIDevTools: this version keeps its files in ${HOME}/. To move them there, run /ahaidevtools:init and answer No.`] : null;
 }
 
 // Hash of the working tree's code, tracked and untracked, without docs, specs and

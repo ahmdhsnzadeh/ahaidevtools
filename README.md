@@ -61,7 +61,7 @@ Do this once per project, in the terminal with the command above, or in Claude:
 | Which tools do you want? | The recommended ones are ticked. In the terminal: arrow keys to move, Space to tick, Enter to continue |
 | Make these changes? | Read the list of files, then confirm. Source code is never touched |
 
-Then Claude reads your code and writes `AGENTS.md` and `docs/ai/`. Read them and correct what is wrong, because later work relies on them. Commit the new files.
+Then Claude reads your code and writes `AGENTS.md` and `.claude/ahaidevtools/docs/`. Read them and correct what is wrong, because later work relies on them. Commit the new files.
 
 ## Example: a feature from idea to commit
 
@@ -172,9 +172,9 @@ Claude asks once on each computer before it runs them.
 
 | Goes to git | Stays on your computer |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `docs/ai/` | The plugin itself |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/ahaidevtools/docs/` | The plugin itself |
 | `.mcp.json`, and the shared settings in `.claude/` | `.claude/settings.local.json` |
-| `.gitignore`, with the lines that setup adds | Specs, mockups, screenshots and backups |
+| `.gitignore`, with the lines that setup adds | Specs, mockups, screenshots and backups, also in `.claude/ahaidevtools/` |
 
 On another computer, or for a teammate, the project is already set up. Only install the plugin:
 

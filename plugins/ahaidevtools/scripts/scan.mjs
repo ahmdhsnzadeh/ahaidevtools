@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
 
 const MAX = { dirs: 45, components: 70, hooks: 30, api: 20, ai: 60 };
-const SKIP = /(^|\/)(node_modules|\.git|\.next|\.nuxt|dist|build|out|coverage|vendor|\.turbo|\.cache)(\/|$)/;
+const SKIP = /(^|\/)(node_modules|\.git|\.next|\.nuxt|dist|build|out|coverage|vendor|\.turbo|\.cache|\.ahaidevtools(-backup)?)(\/|$)|^\.claude\/ahaidevtools\/(specs|screenshots|backups|playwright)(\/|$)/;
 const git = (args) => spawnSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
 const top = git(["rev-parse", "--show-toplevel"]);

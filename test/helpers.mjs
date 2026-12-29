@@ -28,8 +28,8 @@ export const get = (dir, p) => readFileSync(join(dir, p), "utf8");
 // Every file with its exact bytes, without git and our backups.
 export function snapshot(dir, sub = "", out = {}) {
   for (const e of readdirSync(join(dir, sub)).sort()) {
-    if (!sub && [".git", ".ahaidevtools-backup"].includes(e)) continue;
     const p = sub ? `${sub}/${e}` : e;
+    if ([".git", ".ahaidevtools-backup", ".claude/ahaidevtools/backups"].includes(p)) continue;
     const s = lstatSync(join(dir, p));
     if (s.isSymbolicLink()) out[p] = `link:${readlinkSync(join(dir, p))}`;
     else if (s.isDirectory()) snapshot(dir, p, out);

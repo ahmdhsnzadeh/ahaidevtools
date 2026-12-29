@@ -58,13 +58,19 @@ ponytail, taste-skill and TypeScript navigation need the `claude` command. In th
 
 ## Specs from an earlier version are still in git
 
-Before 1.2.0 they were in `specs/`. Run setup again and answer **No**: it adds `specs/` to `.gitignore` when the folder holds only specs, mockups and screenshots. If they were already committed, this takes them out of git and keeps the files on your computer:
+Run setup again and answer **No**. It moves them to `.claude/ahaidevtools/specs/`, which git ignores. If they were in git, commit their removal: the files stay on your computer in the new folder.
 
-```bash
-git rm -r --cached specs
-```
+## The plugin's old folders are still in my project
 
-Then commit. Check the folder first if you also keep your own files in it.
+Before 1.3.0 it used `.ahaidevtools/`, `.ahaidevtools-backup/`, `docs/ai/` and `specs/`. Run setup again and answer **No**: it moves them into `.claude/ahaidevtools/` and corrects the paths in your AI files. If a file with the same name but other content is already there, the old one stays, and setup names it. `docs/ai/` files that the plugin did not make also stay.
+
+## Claude asks for permission to write in `.claude`
+
+Claude Code protects this folder, and a plugin cannot change that. Allow it for the session, and it does not ask again until the next one.
+
+## My team does not get the project's documents
+
+Your `.gitignore` probably has a line such as `.claude/`, which hides `.claude/ahaidevtools/docs/` too. Remove that line. Setup already ignores the files that should stay on your computer.
 
 ## The checks do not run
 

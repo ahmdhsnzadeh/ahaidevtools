@@ -8,7 +8,7 @@
 /ahaidevtools:plan add a wishlist to the product page
 ```
 
-Claude looks at the code and the closest existing example, asks what only you can decide, and writes a short spec in `.ahaidevtools/specs/`, which stays on your computer. If the feature has a visible interface and there is no design, it also makes a mockup.
+Claude looks at the code and the closest existing example, asks what only you can decide, and writes a short spec in `.claude/ahaidevtools/specs/`, which stays on your computer. Claude Code protects the `.claude` folder and may ask before it writes there. You can allow it for the whole session. If the feature has a visible interface and there is no design, it also makes a mockup.
 
 **First approval:** read the summary and approve it, or say what to change.
 
@@ -32,7 +32,7 @@ For a small change to one or two files, ask directly. The automatic checks still
 
 ## What goes to git
 
-Each feature is one commit with the code, its tests and the lines of `docs/ai/` that really changed. Specs, mockups, backups, screenshots and local settings never go to git: setup adds them to `.gitignore` once. You can delete finished specs from `.ahaidevtools/specs/` at any time.
+Each feature is one commit with the code, its tests and the lines of `.claude/ahaidevtools/docs/` that really changed. Specs, mockups, backups, screenshots and local settings never go to git: setup adds them to `.gitignore` once. You can delete finished specs from `.claude/ahaidevtools/specs/` at any time.
 
 ## Keeping the documentation current
 

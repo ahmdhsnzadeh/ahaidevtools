@@ -36,7 +36,7 @@ Every rule of the original `product-design` skill, and where it is now. Made whi
 | 30 | SKILL.md, Way of working | A design with only the happy state is not finished. | SKILL.md:41 |
 | 31 | SKILL.md, Way of working | See it.** Look at it at 375, 768 and 1440 pixels, with the keyboard alone, and with real text in the real language. | SKILL.md:42 |
 | 32 | SKILL.md, Way of working | Then go through [review.md](references/review.md) and fix what you find. | SKILL.md:42 |
-| 33 | SKILL.md, Making a mockup | For the plan stage, draw one self-contained HTML file at `.ahaidevtools/specs/<short-name>.mockup.html`, with no build step. | SKILL.md:46 |
+| 33 | SKILL.md, Making a mockup | For the plan stage, draw one self-contained HTML file at `.claude/ahaidevtools/specs/<short-name>.mockup.html`, with no build step. | SKILL.md:46 |
 | 34 | SKILL.md, Making a mockup | Use the project's real token values and realistic content. | SKILL.md:46 |
 | 35 | SKILL.md, Making a mockup | Show the main screen at phone and desktop width, and the states that matter below it. | SKILL.md:46 |
 | 36 | SKILL.md, Making a mockup | Offer one direction with its reason. | SKILL.md:46 |

@@ -4,6 +4,8 @@
 //   kind "mcp":    a server in the project's .mcp.json
 //   kind "plugin": another Claude Code plugin, enabled for you in this project
 // recommend(facts) returns a short reason, or a falsy value.
+import { HOME } from "./common.mjs";
+
 const npx = (...args) => ({ command: "npx", args: ["-y", ...args] });
 
 export const CODEGRAPH = "@colbymchenry/codegraph@1.6.7";
@@ -54,7 +56,9 @@ export const TOOLS = [
     kind: "mcp",
     title: "Playwright",
     about: "Opens your app in a browser for the UI review. Needs Chrome",
-    server: npx("@playwright/mcp@0.0.88"),
+    server: npx("@playwright/mcp@0.0.88", "--output-dir", `${HOME}/playwright`),
+    // What earlier versions wrote, so that setup knows it as its own.
+    earlier: [npx("@playwright/mcp@0.0.88")],
     recommend: (f) => f.ui && "used by the UI review",
   },
   {

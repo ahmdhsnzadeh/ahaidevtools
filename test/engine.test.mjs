@@ -21,7 +21,7 @@ for (const kind of ["empty", "existing"])
         const o = { update, tools: "recommended" };
         const first = go(dir, o);
         const after = snapshot(dir);
-        for (const p of ["AGENTS.md", "CLAUDE.md", "docs/ai/structure.md", ".claude/ahaidevtools.json"]) assert.ok(after[p], p);
+        for (const p of ["AGENTS.md", "CLAUDE.md", ".claude/ahaidevtools/docs/structure.md", ".claude/ahaidevtools.json"]) assert.ok(after[p], p);
         assert.equal(json(dir, ".claude/ahaidevtools.json").docs, "pending");
         if (kind === "existing") assert.deepEqual(pick(after, SOURCE), pick(before, SOURCE));
 
@@ -101,7 +101,7 @@ test("AGENTS.md as a link to CLAUDE.md gets the rules once, without importing it
   symlinkSync("CLAUDE.md", join(dir, "AGENTS.md"));
   go(dir, { update: false, tools: "none" });
   const text = get(dir, "CLAUDE.md");
-  assert.ok(text.startsWith("mine\n") && text.includes("docs/ai/structure.md") && !text.includes("@AGENTS.md"));
+  assert.ok(text.startsWith("mine\n") && text.includes(".claude/ahaidevtools/docs/structure.md") && !text.includes("@AGENTS.md"));
   assert.deepEqual(go(dir, { update: false }).changes, []);
 });
 
@@ -130,8 +130,8 @@ test("settings of the earlier version move to the new name", () => {
   const r = go(dir, { update: false, tools: "all" });
   assert.deepEqual(json(dir, ".claude/ahaidevtools.json").checks, ["npm test"]);
   assert.equal(json(dir, ".claude/ahaidevtools.json").docs, "done");
-  assert.ok(!existsSync(join(dir, ".claude/ahdeveloptools.json")) && !existsSync(join(dir, "docs/ai/api.md")));
-  assert.equal(get(dir, "AGENTS.md"), "read docs/ai/structure.md\n");
+  assert.ok(!existsSync(join(dir, ".claude/ahdeveloptools.json")) && !existsSync(join(dir, ".claude/ahaidevtools/docs/api.md")));
+  assert.equal(get(dir, "AGENTS.md"), "read .claude/ahaidevtools/docs/structure.md\n");
   E.restore(dir, r.backup.split("/").pop());
   assert.deepEqual(snapshot(dir), before);
 });
@@ -172,7 +172,7 @@ test("a tampered backup cannot write outside the project", () => {
 test("backups are hidden from git", () => {
   const dir = project(EXISTING);
   const r = go(dir, { update: true, tools: "none" });
-  assert.equal(get(dir, ".ahaidevtools-backup/.gitignore"), "*\n");
+  assert.equal(get(dir, ".claude/ahaidevtools/backups/.gitignore"), "*\n");
   assert.equal(get(dir, `${r.backup}/files/.claude/settings.local.json`), EXISTING[".claude/settings.local.json"]);
 });
 
@@ -180,10 +180,10 @@ test("plans, backups and local files stay out of git, and .gitignore is edited o
   const dir = project({ ...EXISTING, ".gitignore": "node_modules\r\n/.codegraph" });
   const before = snapshot(dir);
   go(dir, { update: false, tools: "all" });
-  for (const p of [".ahaidevtools/specs/a.md", ".codegraph/db", ".playwright-mcp/page.png"]) put(dir, p, "x");
+  for (const p of [".claude/ahaidevtools/specs/a.md", ".claude/ahaidevtools/screenshots/a.png", ".claude/ahaidevtools/playwright/a.yml", ".codegraph/db", ".playwright-mcp/page.png"]) put(dir, p, "x");
   const seen = spawnSync("git", ["status", "--porcelain", "-uall"], { cwd: dir, encoding: "utf8" }).stdout;
-  assert.doesNotMatch(seen, /\.ahaidevtools\/|backup|settings\.local|codegraph|playwright-mcp/);
-  assert.match(seen, /docs\/ai\/structure\.md/);
+  assert.doesNotMatch(seen, /ahaidevtools\/(specs|screenshots|backups|playwright)|settings\.local|codegraph|playwright-mcp/);
+  assert.match(seen, /\.claude\/ahaidevtools\/docs\/structure\.md/);
   const text = get(dir, ".gitignore");
   assert.ok(text.startsWith("node_modules\r\n/.codegraph\r\n") && text.match(/codegraph/g).length === 1 && !/[^\r]\n/.test(text));
   assert.equal(E.makePlan(dir, { update: false, tools: "all" }).changes.length, 0);
@@ -191,23 +191,97 @@ test("plans, backups and local files stay out of git, and .gitignore is edited o
   assert.equal(snapshot(dir)[".gitignore"], before[".gitignore"]);
 });
 
-test("the old specs folder is ignored only when everything in it is ours", () => {
-  const spec = { "specs/chat.md": "# Chat\nStatus: approved\n", "specs/chat.mockup.html": "x", "specs/screenshots/375.jpg": "x" };
-  const ignored = (files) => {
+test("the old specs folder moves only when everything in it is ours", () => {
+  const spec = { "specs/chat.md": "# Chat\nStatus: approved\nMockup: specs/chat.mockup.html\n", "specs/chat.mockup.html": "x", "specs/screenshots/375.jpg": "x" };
+  const moved = (files) => {
     const dir = project(files);
     go(dir, { update: false, tools: "none" });
-    return /^specs\/$/m.test(get(dir, ".gitignore"));
+    return !existsSync(join(dir, "specs")) && existsSync(join(dir, ".claude/ahaidevtools/specs/screenshots/375.jpg")) && get(dir, ".claude/ahaidevtools/specs/chat.md").includes("Mockup: .claude/ahaidevtools/specs/chat.mockup.html");
   };
-  assert.equal(ignored(spec), true);
-  assert.equal(ignored({ ...spec, "specs/login.spec.ts": "test" }), false);
-  assert.equal(ignored({ ...spec, "specs/api.md": "# Our API\n" }), false);
-  assert.equal(ignored({ "specs/logo.png": "x" }), false);
-  assert.equal(ignored({}), false);
-  // A project that 1.2.0 already set up gets the line too.
-  const dir = project({});
-  go(dir, { update: false, tools: "none" });
-  for (const [p, text] of Object.entries(spec)) put(dir, p, text);
-  assert.deepEqual(E.makePlan(dir, { update: false }).changes.map((c) => c.path), [".gitignore"]);
+  assert.equal(moved(spec), true);
+  assert.equal(moved({ ...spec, "specs/login.spec.ts": "test" }), false);
+  assert.equal(moved({ ...spec, "specs/api.md": "# Our API\n" }), false);
+  assert.equal(moved({ "specs/logo.png": "x" }), false);
+});
+
+// A project as version 1.2 left it.
+const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0xff, 0xfe, 0]);
+const V12 = {
+  "package.json": "{}",
+  "AGENTS.md": "# shop\n\nMore in docs/ai/.\n\n<!-- ahaidevtools:start -->\n- read docs/ai/structure.md\n<!-- ahaidevtools:end -->\n",
+  "CLAUDE.md": "@AGENTS.md\n",
+  ".claude/ahaidevtools.json": '{"version":1,"checks":["npm test"],"docs":"done","tools":["component-rule","playwright"]}\n',
+  ".claude/rules/components.md": '---\npaths:\n  - "src/**/*.tsx"\n---\nReuse the components in docs/ai/components.md.\n',
+  ".mcp.json": '{"mcpServers":{"playwright":{"command":"npx","args":["-y","@playwright/mcp@0.0.88"]}}}',
+  "docs/ai/structure.md": "# Structure\nSee docs/ai/components.md, [parts](components.md) and [App](../../src/App.tsx).\n",
+  "docs/ai/components.md": "# Shared components\n",
+  ".ahaidevtools/.gitignore": "*\n",
+  ".ahaidevtools/specs/list.md": "# List\nStatus: done\nMockup: `.ahaidevtools/specs/list.mockup.html`\n",
+  ".ahaidevtools/screenshots/375.png": png,
+  ".ahaidevtools-backup/.gitignore": "*\n",
+  ".ahaidevtools-backup/20261201-101010/manifest.json": '{"version":1,"id":"20261201-101010","reason":"setup","update":false,"entries":[{"path":"old.md","was":"file","sha256":"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881","mode":420}]}',
+  ".ahaidevtools-backup/20261201-101010/files/old.md": "x",
+  ".gitignore": "dist\r\n\r\n# AHAIDevTools: plans, backups and local files\r\n.ahaidevtools/\r\n.ahaidevtools-backup/\r\n.claude/settings.local.json\r\n.codegraph/\r\n.playwright-mcp/\r\n\r\n# mine\r\n.env\r\n",
+};
+
+test("a 1.2 project moves into .claude/ahaidevtools, and back", () => {
+  const dir = project(V12);
+  const before = snapshot(dir);
+  assert.deepEqual(E.listBackups(dir).map((b) => b.id), ["20261201-101010"], "found before the move");
+  const r = go(dir, { update: false });
+  assert.deepEqual(r.notes, []);
+  for (const p of ["docs", ".ahaidevtools", ".ahaidevtools-backup"]) assert.ok(!existsSync(join(dir, p)), p);
+  const H = ".claude/ahaidevtools/";
+  assert.equal(get(dir, `${H}docs/structure.md`), `# Structure\nSee ${H}docs/components.md, [parts](components.md) and [App](../../../src/App.tsx).\n`);
+  assert.ok(!existsSync(join(dir, `${H}docs/api.md`)), "a project without an API still has no api.md");
+  assert.match(get(dir, `${H}specs/list.md`), /`\.claude\/ahaidevtools\/specs\/list\.mockup\.html`/);
+  assert.equal(snapshot(dir)[`${H}screenshots/375.png`], png.toString("base64"));
+  assert.equal(get(dir, ".claude/rules/components.md"), V12[".claude/rules/components.md"].replace("docs/ai", `${H}docs`));
+  assert.doesNotMatch(get(dir, "AGENTS.md"), /docs\/ai/);
+  assert.ok(get(dir, "AGENTS.md").includes(`More in ${H}docs/.`));
+  assert.equal(json(dir, ".claude/ahaidevtools.json").docs, "done");
+  assert.deepEqual(json(dir, ".claude/ahaidevtools.json").checks, ["npm test"]);
+  assert.deepEqual(json(dir, ".mcp.json").mcpServers.playwright.args.slice(-2), ["--output-dir", `${H}playwright`]);
+  const ignore = get(dir, ".gitignore");
+  assert.ok(!/^\.ahaidevtools|[^\r]\n/m.test(ignore) && ignore.startsWith("dist\r\n\r\n#") && ignore.endsWith("\r\n\r\n# mine\r\n.env\r\n") && ignore.match(/AHAIDevTools/g).length === 1, ignore);
+  assert.deepEqual(go(dir, { update: false }).changes, [], "a second run changes nothing");
+  assert.equal(E.listBackups(dir).length, 2);
+  E.restore(dir, "20261201-101010");
+  assert.equal(get(dir, "old.md"), "x", "an old backup still works");
+  rmSync(join(dir, "old.md"));
+  assert.deepEqual(E.restore(dir, r.backup.split("/").pop()).problems, []);
+  assert.deepEqual(snapshot(dir), before, "every byte is back");
+});
+
+test("starting from scratch keeps specs, screenshots and backups", () => {
+  const dir = project(V12);
+  go(dir, { update: false });
+  const plan = E.makePlan(dir, { update: true, tools: "none" });
+  assert.ok(!plan.changes.some((c) => /specs|screenshots|backups/.test(c.path)));
+  assert.ok(plan.changes.some((c) => c.path === ".claude/ahaidevtools/docs/structure.md" && c.action === "replace"));
+  const old = project(V12);
+  go(old, { update: true, tools: "none" });
+  assert.ok(!existsSync(join(old, ".ahaidevtools")) && !existsSync(join(old, "docs")) && existsSync(join(old, ".claude/ahaidevtools/specs/list.md")));
+});
+
+test("moving never replaces a file, and leaves another tool's docs/ai alone", () => {
+  const dir = project({ ...V12, ".claude/ahaidevtools/specs/list.md": "newer\n" });
+  const r = go(dir, { update: false });
+  assert.match(r.notes.join(), /list\.md was left where it is/);
+  assert.equal(get(dir, ".claude/ahaidevtools/specs/list.md"), "newer\n");
+  assert.ok(existsSync(join(dir, ".ahaidevtools/specs/list.md")));
+  assert.match(get(dir, ".gitignore"), /^\.ahaidevtools\/\r$/m, "what stays is still ignored");
+  assert.deepEqual(go(dir, { update: false }).changes, []);
+  const other = project({ "docs/ai/structure.md": "theirs\n", "AGENTS.md": "read docs/ai/structure.md\n" });
+  go(other, { update: false, tools: "none" });
+  assert.equal(get(other, "docs/ai/structure.md"), "theirs\n");
+  assert.ok(get(other, "AGENTS.md").startsWith("read docs/ai/structure.md\n"));
+});
+
+test("setup says when git ignores the documents", () => {
+  const notes = (files) => E.makePlan(project(files), { update: false, tools: "none" }).notes.join();
+  assert.match(notes({ ".gitignore": ".claude/\n" }), /Git ignores/);
+  assert.equal(notes({ ".gitignore": "dist\n" }), "");
 });
 
 test("setup refuses the home folder", () => {
@@ -231,8 +305,8 @@ test("finish waits for the documentation and never agrees to checks by itself", 
   const dir = project(EXISTING);
   go(dir, { update: true, tools: "none" });
   assert.throws(() => E.finish(dir), /still has the line/);
-  for (const p of ["AGENTS.md", "docs/ai/structure.md", "docs/ai/components.md"]) put(dir, p, "written\n");
-  rmSync(join(dir, "docs/ai/api.md"));
+  for (const p of ["AGENTS.md", ".claude/ahaidevtools/docs/structure.md", ".claude/ahaidevtools/docs/components.md"]) put(dir, p, "written\n");
+  rmSync(join(dir, ".claude/ahaidevtools/docs/api.md"));
   put(dir, ".claude/ahaidevtools.json", '{"checks":["npm test"],"docs":"pending"}');
   E.finish(dir);
   assert.equal(json(dir, ".claude/ahaidevtools.json").docs, "done");

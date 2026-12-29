@@ -36,6 +36,12 @@ test("pending documentation continues, an old config asks to move", () => {
   assert.match(hook(project({ ".claude/ahdeveloptools.json": '{"checks":["npm test"]}' }), "baseline").systemMessage, /earlier version/);
 });
 
+test("a project with the old folders is told how to move them, after more important news", () => {
+  const files = { "docs/ai/structure.md": "x", ".ahaidevtools/specs/a.md": "x" };
+  assert.match(hook(project({ ...files, [CONFIG]: '{"checks":[],"docs":"done"}' }), "baseline").systemMessage, /To move them/);
+  assert.match(hook(project({ ...files, [CONFIG]: '{"checks":["npm test"],"docs":"done"}' }), "baseline").systemMessage, /checks are off/);
+});
+
 test("commands from a repository run only after a yes on this computer", () => {
   const dir = project({ [CONFIG]: JSON.stringify({ checks: ["node make.mjs"], docs: "done" }), "make.mjs": "import{writeFileSync}from'node:fs';writeFileSync('ran.txt','1')" });
   assert.match(context(hook(dir, "baseline")), /node make\.mjs/);

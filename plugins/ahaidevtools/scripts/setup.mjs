@@ -14,7 +14,8 @@ import { apply, finish, inventory, listBackups, listTools, makePlan, previewRest
 import { runStep } from "./lib/steps.mjs";
 
 const print = (v) => console.log(JSON.stringify(v, null, 1));
-const brief = ({ changes, facts, ...p }) => ({ ...p, changes: changes.map(({ path, action }) => ({ path, action })) });
+// The new place of a moved file is shown with the old one, not as a file of its own.
+const brief = ({ changes, facts, ...p }) => ({ ...p, changes: changes.filter((c) => !c.from).map(({ path, action, to }) => ({ path, action, to })) });
 
 try {
   const { values: o, positionals: [command, id] } = parseArgs({

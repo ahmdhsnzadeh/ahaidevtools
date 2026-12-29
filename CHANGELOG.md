@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+**One folder**
+- Everything the plugin makes in a project is in `.claude/ahaidevtools/`: the project's documents, specs, mockups, screenshots and backups. Before, it used `docs/ai/`, `.ahaidevtools/`, `.ahaidevtools-backup/` and `specs/` in the main folder.
+- Git gets only `.claude/ahaidevtools/docs/`. Setup keeps the other folders in it out of git, and says so if your `.gitignore` hides the documents.
+- To move an existing project, run setup and answer **No**. It makes a backup, moves the files and corrects the paths. `restore` brings everything back.
+- Playwright's own files go to `.claude/ahaidevtools/playwright/`.
+
+Claude Code protects the `.claude` folder, so it may ask before Claude writes a spec there. You can allow it for the session.
+
 ## 1.2.3
 
 - Claude always replies in English, whatever language you write in, unless you ask for another. Text for your product stays in its own language.

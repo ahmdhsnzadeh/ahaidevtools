@@ -14,7 +14,7 @@ You are given a spec path and a starting commit. Read the spec, then `git diff <
 Check, in this order:
 
 1. **Spec**: every acceptance item is really implemented, and nothing outside the scope was added.
-2. **Structure**, when `docs/ai/` exists: new files are where `structure.md` puts them, and nothing was rebuilt that `components.md` already lists. A duplicate shared component is `BLOCKING`.
+2. **Structure**, when `.claude/ahaidevtools/docs/` (or `docs/ai/`, before 1.3.0) exists: new files are where `structure.md` puts them, and nothing was rebuilt that `components.md` already lists. A duplicate shared component is `BLOCKING`.
 3. **Correctness**: wrong conditions, unhandled errors, race conditions, stale state, missing loading, empty and error cases.
 4. **Security**: always look for leaked secrets and for user input reaching HTML, queries, URLs or the shell. When the spec says `Sensitive: yes`, also trace each entry point: is permission checked on the server, can a user reach another user's data, where are tokens kept, are file type and size limited.
 5. **Performance**: only costs a user would notice, such as requests in a loop, unbounded lists, large new dependencies in the client bundle, and repeated heavy work on each render.

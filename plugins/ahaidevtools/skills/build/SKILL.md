@@ -7,7 +7,7 @@ model: sonnet
 
 Spec: $ARGUMENTS
 
-Always reply in English, whatever language the user writes in, unless they explicitly ask for another. A name such as `wishlist` means `.ahaidevtools/specs/wishlist.md`; earlier versions used `specs/`. Git ignores that folder, so list it with `ls`, and in a git worktree look in the main checkout, the first path of `git worktree list`. If no spec was named, list the approved ones and ask which. If its status is not `approved`, say so and stop.
+Always reply in English, whatever language the user writes in, unless they explicitly ask for another. A name such as `wishlist` means `.claude/ahaidevtools/specs/wishlist.md`. Git ignores that folder, so list it with `ls`, and in a git worktree look in the main checkout, the first path of `git worktree list`. If this project still has `.ahaidevtools/`, `docs/ai/` or its specs in `specs/`, from before 1.3.0, use the files there and suggest `/ahaidevtools:init` with the answer No, which moves them. If no spec was named, list the approved ones and ask which. If its status is not `approved`, say so and stop.
 
 ## 1. Prepare
 
@@ -19,8 +19,9 @@ Always reply in English, whatever language the user writes in, unless they expli
 
 - Work through the steps in order, in this conversation. Do not hand them to subagents.
 - For front-end code, load `ahaidevtools:frontend-rules` before the first edit. For `UI: yes` without a Figma design, also load `ahaidevtools:product-design`.
-- Stay inside the structure in `docs/ai/structure.md`, and reuse what `docs/ai/components.md` lists. A new shared component that the spec does not name needs the user's yes.
-- Save every screenshot in `.ahaidevtools/screenshots/`, never beside the code or the spec. If `.ahaidevtools/.gitignore` does not exist, create it first with the single line `*`.
+- Stay inside the structure in `.claude/ahaidevtools/docs/structure.md`, and reuse what `components.md` beside it lists. A new shared component that the spec does not name needs the user's yes.
+- Save every screenshot in `.claude/ahaidevtools/screenshots/`, never beside the code or the spec. If `git check-ignore .claude/ahaidevtools/screenshots/x` prints nothing, first add the line `.claude/ahaidevtools/screenshots/` to `.gitignore`. Never ignore the whole `.claude/ahaidevtools/` folder: the documents in it belong in git.
+- Claude Code protects `.claude/`, so it may ask the user before you write there. They can allow it for the whole session. If they refuse, do not write it another way.
 - Add no dependency, abstraction or feature that the spec does not ask for.
 - Write tests for the acceptance items that contain logic, if the project has a test setup.
 - After each step run only the checks that concern it. The full set runs by itself when you finish.
@@ -42,7 +43,7 @@ There is no round 3. Whatever is still open goes to the user as a question.
 
 ## 4. Second approval
 
-If this work added, moved or removed a shared component, hook, folder or API function, update that line in `docs/ai/`. Otherwise leave the documentation alone.
+If this work added, moved or removed a shared component, hook, folder or API function, update that line in `.claude/ahaidevtools/docs/`. Otherwise leave the documentation alone.
 
 Tick the acceptance items that you have evidence for, then stop any server you started and report briefly:
 
@@ -52,4 +53,4 @@ Tick the acceptance items that you have evidence for, then stop any server you s
 - anything not verified, said plainly
 - for UI, where the screenshots are
 
-Then ask whether to commit. Do not commit, push or open a merge request before the user says yes. After a yes, make one commit with only the files of this work: code, tests and the `docs/ai/` lines it changed. Never add specs, mockups, screenshots, reports or backups, and write no summary files. Set the spec to `Status: done`, and ask separately before pushing or opening a merge request.
+Then ask whether to commit. Do not commit, push or open a merge request before the user says yes. After a yes, make one commit with only the files of this work: code, tests and the `.claude/ahaidevtools/docs/` lines it changed. Never add specs, mockups, screenshots, reports or backups, and write no summary files. Set the spec to `Status: done`, and ask separately before pushing or opening a merge request.

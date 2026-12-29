@@ -27,6 +27,7 @@ You see every file by name and can keep any of them. All of them are backed up f
 ### What Yes never removes
 
 - Source code, and any other file that is not on the list
+- Your specs, screenshots and backups in `.claude/ahaidevtools/`
 - `.claude/worktrees/`, because it holds working copies of your code
 - AI files inside folders such as `templates/`, `examples/` or `tests/`, because they are probably part of your product
 - Anything in a separate git repository inside the project
@@ -35,7 +36,7 @@ You see every file by name and can keep any of them. All of them are backed up f
 
 - `AGENTS.md` and `CLAUDE.md` keep your text. The plugin's part goes between `<!-- ahaidevtools:start -->` and `<!-- ahaidevtools:end -->`.
 - `.mcp.json` and the files in `.claude/` keep your entries. A server with the same name as one of ours stays as you wrote it.
-- Existing pages in `docs/ai/` stay.
+- Existing pages in `.claude/ahaidevtools/docs/` stay. The folders of earlier versions move there.
 
 If a file is damaged, for example `.mcp.json` with invalid JSON, setup stops before it changes anything and names the file.
 
@@ -55,7 +56,7 @@ Finally:
 
 1. Close Claude completely and open it again.
 2. If you chose servers such as CodeGraph or Playwright, approve them when Claude asks.
-3. Read `AGENTS.md` and `docs/ai/`. Later work relies on them.
+3. Read `AGENTS.md` and `.claude/ahaidevtools/docs/`. Later work relies on them.
 4. Commit the new files if your team should share them.
 
 ## Files that setup creates
@@ -64,23 +65,26 @@ Finally:
 |---|---|---|
 | `AGENTS.md` | The project's rules, for every AI tool | yes |
 | `CLAUDE.md` | Imports `AGENTS.md` | yes |
-| `docs/ai/structure.md` | What each folder is for, and where new files go | yes |
-| `docs/ai/components.md` | Shared components, hooks and helpers | yes |
-| `docs/ai/api.md` | How the project calls its API. Removed when there is none | yes |
+| `.claude/ahaidevtools/docs/structure.md` | What each folder is for, and where new files go | yes |
+| `.claude/ahaidevtools/docs/components.md` | Shared components, hooks and helpers | yes |
+| `.claude/ahaidevtools/docs/api.md` | How the project calls its API. Removed when there is none | yes |
 | `.claude/ahaidevtools.json` | The checks and the chosen tools | yes |
 | `.claude/settings.json` | Skills that are off in this project | yes |
 | `.claude/rules/components.md` | Reminds Claude to reuse components | yes |
 | `.mcp.json` | The chosen servers | yes |
 | `.claude/settings.local.json` | Extra plugins, only for you | no |
 | `.gitignore` | A few lines that keep plans, backups and local files out of git | yes |
-| `.ahaidevtools/` | Plans and mockups, made later by `/ahaidevtools:plan` | no, git ignores it |
-| `.ahaidevtools-backup/` | Backups | no, git ignores it |
+| `.claude/ahaidevtools/specs/` | Plans and mockups, made later by `/ahaidevtools:plan` | no, git ignores it |
+| `.claude/ahaidevtools/screenshots/`, `.claude/ahaidevtools/playwright/` | Pictures and working files from the interface review | no, git ignores them |
+| `.claude/ahaidevtools/backups/` | Backups | no, git ignores it |
 
 Which of them appear depends on the tools you choose.
 
+`AGENTS.md`, `CLAUDE.md` and `.mcp.json` are in the main folder, because AI tools look for them there. If you choose CodeGraph, its index is in `.codegraph/`: CodeGraph does not accept a place inside another folder. Git ignores it.
+
 ## Backups and restoring
 
-Each setup that changes files first saves the old ones in `.ahaidevtools-backup/`, in a folder named after the date and time (UTC).
+Each setup that changes files first saves the old ones in `.claude/ahaidevtools/backups/`, in a folder named after the date and time (UTC).
 
 ```bash
 npx ahaidevtools restore
@@ -103,6 +107,10 @@ The backup can contain private settings. Do not share it. Delete the folder when
 ## Running setup again
 
 It is safe. When everything is in place, setup changes nothing and makes no backup.
+
+## Projects from before 1.3.0
+
+The plugin used to have its own folders in the main folder of the project. Run setup once and answer **No**. It shows the list, makes a backup and moves everything into `.claude/ahaidevtools/`. It also corrects the paths in `AGENTS.md`, `CLAUDE.md` and `.gitignore`. Commit the result. `npx ahaidevtools restore` brings the old places back.
 
 ## Existing AHDevelopTools projects
 

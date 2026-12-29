@@ -8,6 +8,14 @@ import { dirname, join, parse, resolve } from "node:path";
 export const CONFIG = ".claude/ahaidevtools.json";
 // Names used by earlier versions of this plugin, newest first.
 export const LEGACY_CONFIGS = [".claude/ahdeveloptools.json", ".claude/devflow.json"];
+// Everything the plugin keeps in a project is in one folder. The documents in it
+// go to git; the working folders only concern this computer.
+export const HOME = ".claude/ahaidevtools";
+export const WORK_DIRS = ["specs", "screenshots", "backups", "playwright"].map((d) => `${HOME}/${d}`);
+// Where all of this was before 1.3.0.
+export const OLD_DOCS = "docs/ai";
+export const OLD_WORK = ".ahaidevtools";
+export const OLD_BACKUPS = ".ahaidevtools-backup";
 export const MANIFESTS = ["package.json", "composer.json", "pyproject.toml", "go.mod", "Cargo.toml", "pubspec.yaml"];
 
 export const configDir = () => process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");

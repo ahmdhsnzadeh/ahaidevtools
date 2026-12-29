@@ -25,7 +25,7 @@ In a new, empty project the first four are recommended. "Never" means that you c
 
 - MIT license. Windows, macOS and Linux, on x64 and arm64.
 - The first start downloads about 300 MB.
-- The index is in `.codegraph/` in the project. A small background process keeps it up to date.
+- The index is in `.codegraph/` in the project. CodeGraph does not accept another place inside a folder, and git ignores it. A small background process keeps it up to date.
 - Setup fixes the version, and turns off its usage statistics and update check.
 - The project depends mostly on one maintainer.
 - On WSL, keep the project on the Linux side, not under `/mnt/c`.

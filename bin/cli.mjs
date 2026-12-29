@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { check, installPlugin, uninstallPlugin, version } from "./plugin.mjs";
-import { CONFIG, MANIFESTS, checksOf, gitRoot, isEmptyProject, isTrusted, readJson, trust, unsafeRoot } from "../plugins/ahaidevtools/scripts/lib/common.mjs";
+import { CONFIG, HOME, MANIFESTS, OLD_BACKUPS, OLD_WORK, checksOf, gitRoot, isEmptyProject, isTrusted, readJson, trust, unsafeRoot } from "../plugins/ahaidevtools/scripts/lib/common.mjs";
 import { TOOLS } from "../plugins/ahaidevtools/scripts/lib/catalog.mjs";
 import { apply, inventory, listBackups, listTools, makePlan, previewRestore, projectRoot, restore } from "../plugins/ahaidevtools/scripts/lib/engine.mjs";
 import { hasClaude, runAsync, runStep } from "../plugins/ahaidevtools/scripts/lib/steps.mjs";
@@ -57,14 +57,16 @@ function showPlan(plan) {
     ["remove", "-", "red", "Remove"],
     ["replace", "~", "yellow", "Replace with a new one"],
     ["edit", "+", "cyan", "Add to, keeping your content"],
+    ["move", ">", "cyan", `Move into ${HOME}/`],
     ["create", "+", "green", "Create"],
   ];
   const parts = groups.flatMap(([action, sign, color, heading]) => {
-    const list = plan.changes.filter((c) => c.action === action);
-    return list.length ? [`${paint("bold", heading)}\n${list.map((c) => paint(color, `${sign} ${c.path}`)).join("\n")}`] : [];
+    const list = plan.changes.filter((c) => c.action === action && !c.from).map((c) => c.path);
+    if (action === "move" && plan.oldBackups) list.push(`${OLD_BACKUPS}/`);
+    return list.length ? [`${paint("bold", heading)}\n${list.map((c) => paint(color, `${sign} ${c}`)).join("\n")}`] : [];
   });
   parts.push(`${paint("bold", "Tools")}\n${names(plan.tools)}`);
-  box(parts.join("\n\n"), plan.changes.length ? "What will happen" : "Everything is already in place");
+  box(parts.join("\n\n"), plan.changes.length || plan.oldBackups ? "What will happen" : "Everything is already in place");
   for (const n of plan.notes) log.info(n);
 }
 
@@ -89,8 +91,9 @@ async function setup(o) {
   const plan = makePlan(root, { update, tools, keep });
   showPlan(plan);
   if (o["dry-run"]) return log.info("Nothing was changed (--dry-run).");
-  if (plan.changes.length && !o.yes) {
-    const removing = plan.changes.filter((c) => c.action === "remove" || c.action === "replace").length;
+  if ((plan.changes.length || plan.oldBackups) && !o.yes) {
+    // The old folder's own .gitignore goes with the move. It is nobody's content.
+    const removing = plan.changes.filter((c) => ["remove", "replace"].includes(c.action) && c.path !== `${OLD_WORK}/.gitignore`).length;
     if (!(await yesNo(removing ? `Back up, then remove or replace ${plural(removing, "file")} and make the other changes?` : "Make these changes?", !removing))) return log.info("Nothing was changed.");
   }
   const done = apply(root, { update, tools, keep }, plan.id);
