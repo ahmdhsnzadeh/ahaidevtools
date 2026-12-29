@@ -1,6 +1,6 @@
 {
   "name": "ahaidevtools",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Claude Code plugin with interactive setup: learns your project once, then plans, builds and reviews features inside its structure.",
   "type": "module",
   "bin": {

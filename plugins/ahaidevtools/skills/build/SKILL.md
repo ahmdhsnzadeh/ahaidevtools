@@ -7,7 +7,7 @@ model: sonnet
 
 Spec: $ARGUMENTS
 
-Talk to the user in their language. A name such as `wishlist` means `.ahaidevtools/specs/wishlist.md`; earlier versions used `specs/`. Git ignores that folder, so list it with `ls`, and in a git worktree look in the main checkout, the first path of `git worktree list`. If no spec was named, list the approved ones and ask which. If its status is not `approved`, say so and stop.
+Always reply in English, whatever language the user writes in, unless they explicitly ask for another. A name such as `wishlist` means `.ahaidevtools/specs/wishlist.md`; earlier versions used `specs/`. Git ignores that folder, so list it with `ls`, and in a git worktree look in the main checkout, the first path of `git worktree list`. If no spec was named, list the approved ones and ask which. If its status is not `approved`, say so and stop.
 
 ## 1. Prepare
 

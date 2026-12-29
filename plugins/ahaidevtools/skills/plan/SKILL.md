@@ -7,7 +7,7 @@ model: opus
 
 Task: $ARGUMENTS
 
-Produce a spec that another session can build from without seeing this conversation. Do not write product code. Talk to the user in their language. Write the spec in English.
+Produce a spec that another session can build from without seeing this conversation. Do not write product code. Always reply in English, whatever language the user writes in, unless they explicitly ask for another. Write the spec in English.
 
 If the task changes a user flow or is still vague, load `ahaidevtools:product-design` before step 1.
 

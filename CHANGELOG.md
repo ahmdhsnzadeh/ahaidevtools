@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Claude always replies in English, whatever language you write in, unless you ask for another. Text for your product stays in its own language.
+
 ## 1.2.2
 
 Only the documentation changed: a full guide to installing and using the plugin, with examples, on GitHub and npm. The plugin works as in 1.2.1.

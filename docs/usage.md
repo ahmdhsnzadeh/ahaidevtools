@@ -75,6 +75,10 @@ Claude loads a skill when the task needs it. You can also ask for one by name.
 
 A skill that you leave out in setup stays installed, but Claude may not use it in that project.
 
+## Language of the conversation
+
+Claude always replies in English, whatever language you write in. To get another language, ask for it in the conversation, for example "reply in German". Text for your product and documents stays in the language the task needs.
+
 ## Using less of your plan
 
 - Start a new conversation between planning and building.

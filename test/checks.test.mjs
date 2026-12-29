@@ -14,13 +14,21 @@ test("setup is offered in new and existing projects, not in random folders", () 
   assert.match(context(hook(project({}, { git: false }), "baseline")), /ahaidevtools:init/);
   assert.match(context(hook(project({ "package.json": "{}" }, { git: false }), "baseline")), /ahaidevtools:init/);
   assert.match(context(hook(project({ "a.txt": "x" }), "baseline")), /ahaidevtools:init/);
-  assert.equal(hook(project({ "photo.jpg": "x" }, { git: false }), "baseline"), null);
+  assert.equal(hook(project({ "photo.jpg": "x" }, { git: false }), "baseline").systemMessage, undefined);
+});
+
+test("Claude is told to chat in English everywhere, also after compacting", () => {
+  const dirs = [project({}), project({ "photo.jpg": "x" }, { git: false }), project({ [CONFIG]: '{"checks":[],"docs":"done"}' }), project({ ".claude/ahdeveloptools.json": "{}" })];
+  for (const dir of dirs) assert.match(context(hook(dir, "baseline")), /^Always reply to the user in English/);
+  const compact = hook(dirs[0], "baseline", { source: "compact" });
+  assert.match(context(compact), /^Always reply to the user in English/);
+  assert.doesNotMatch(context(compact), /ahaidevtools:init/);
 });
 
 test("skip is remembered", () => {
   const dir = project({});
   assert.equal(node(`${S}setup.mjs`, ["skip"], { cwd: dir }).code, 0);
-  assert.equal(hook(dir, "baseline"), null);
+  assert.equal(hook(dir, "baseline").systemMessage, undefined);
 });
 
 test("pending documentation continues, an old config asks to move", () => {

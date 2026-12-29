@@ -3,7 +3,7 @@ description: Set up AHAIDevTools in a new or existing project. Asks what to keep
 argument-hint: "[docs | refresh]"
 ---
 
-Set up this project so that later sessions stay inside its structure. Talk to the user in their language. Write files in English.
+Set up this project so that later sessions stay inside its structure. Always reply in English, whatever language the user writes in, unless they explicitly ask for another. Write files in English.
 
 Never change product code here. Never print or copy secrets. A script makes every deletion, backup and configuration change. Do not do those by hand.
 
