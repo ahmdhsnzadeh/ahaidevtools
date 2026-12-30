@@ -1,4 +1,4 @@
-// 1. At session start: tells Claude to chat in English, and asks it to set up a project it has not seen before,
+// 1. At session start: tells Claude to chat in English and which tools are for which task, and asks it to set up a project it has not seen before,
 //    or to finish a setup that still needs its documentation.
 // 2. Runs the project's own checks when Claude tries to finish.
 // Checks are active only in git projects that contain .claude/ahaidevtools.json:
@@ -11,7 +11,8 @@ import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONFIG, HOME, LEGACY_CONFIGS, MANIFESTS, OLD_BACKUPS, OLD_DOCS, OLD_WORK, checksOf, git, gitRoot, isEmptyProject, isTrusted, readJson, resultPath, sha, skipPath, unsafeRoot } from "./lib/common.mjs";
+import { TOOLS } from "./lib/catalog.mjs";
+import { CONFIG, HOME, MANIFESTS, OLD_BACKUPS, OLD_DOCS, OLD_WORK, checksOf, findProject, git, gitRoot, isEmptyProject, isTrusted, readJson, resultPath, sha, skipPath, unsafeRoot } from "./lib/common.mjs";
 
 const MAX_BLOCKS = 3;
 const OUTPUT_LINES = 60;
@@ -22,32 +23,31 @@ const say = (value) => process.stdout.write(JSON.stringify(value));
 
 const setupScript = join(dirname(fileURLToPath(import.meta.url)), "setup.mjs");
 
-// The project's settings, also under the names of earlier versions.
-function findProject(cwd) {
-  for (const dir of [cwd, process.env.CLAUDE_PROJECT_DIR]) {
-    if (!dir || !existsSync(dir)) continue;
-    const top = gitRoot(dir);
-    for (const root of [top, dir]) {
-      const file = root && [CONFIG, ...LEGACY_CONFIGS].find((p) => existsSync(join(root, p)));
-      if (file) return { root, file, isGit: Boolean(top) };
-    }
-  }
-  return null;
-}
-
 const ENGLISH =
   "Always reply to the user in English: answers, questions, plans and summaries, whatever language they write in or the project uses, " +
   "unless they explicitly ask you to reply in another language. This is about the conversation only. Text for the product, translations " +
   "and documents stay in the language the task needs.";
 
+// Which tool is for which task. Without this, everything installed tends to be used.
+function onlyWhatIsNeeded(project) {
+  if (project?.file !== CONFIG) return null;
+  const chosen = readJson(join(project.root, CONFIG), null)?.tools;
+  const lines = TOOLS.filter((t) => t.when && Array.isArray(chosen) && chosen.includes(t.id)).map((t) => `- ${t.kind === "skill" ? "ahaidevtools:" : ""}${t.id}: ${t.when}`);
+  return [
+    "Use only what the present task needs. Questions and small edits need no skill, MCP server or subagent. Load a skill at most once, and only the reference files that fit the task. " +
+      "Send independent reads and searches together. Never use a tool just in case.",
+    ...(lines.length ? ["Use these only for:", ...lines] : []),
+  ].join("\n");
+}
+
 function atSessionStart(cwd, project, source) {
   const [systemMessage, context] = (source !== "compact" && setupNotice(cwd, project)) || [];
-  say({ systemMessage, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: [ENGLISH, context].filter(Boolean).join("\n\n") } });
+  say({ systemMessage, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: [ENGLISH, onlyWhatIsNeeded(project), context].filter(Boolean).join("\n\n") } });
 }
 
 // What the user and Claude should know about this project's setup, if anything.
 function setupNotice(cwd, project) {
-  const quiet = "Do not do this for a question that needs no project work, or in an automated run where nobody can approve changes.";
+  const quiet = "Do not do this for a question that needs no project work, or in an automated run where nobody can approve changes. In plan mode, leave it until plan mode is off, and do not make it part of the plan.";
   if (!project) {
     const dir = cwd && existsSync(cwd) ? cwd : process.cwd();
     const root = gitRoot(dir) || (isEmptyProject(dir) || MANIFESTS.some((m) => existsSync(join(dir, m))) ? dir : null);
@@ -60,7 +60,7 @@ function setupNotice(cwd, project) {
   }
   const { root, file } = project;
   if (file !== CONFIG) {
-    return ["AHAIDevTools: this project still uses the settings of an earlier version. Run /ahaidevtools:init and answer No to move them. Its checks are off until then."];
+    return ["AHAIDevTools: this project still uses the settings of an earlier version. Run /ahaidevtools:update to move them. Its checks are off until then."];
   }
   const config = readJson(join(root, file), null);
   if (config?.docs === "pending") {
@@ -80,7 +80,7 @@ function setupNotice(cwd, project) {
     ];
   }
   const old = [OLD_WORK, OLD_BACKUPS, `${OLD_DOCS}/structure.md`].some((p) => existsSync(join(root, p)));
-  return old ? [`AHAIDevTools: this version keeps its files in ${HOME}/. To move them there, run /ahaidevtools:init and answer No.`] : null;
+  return old ? [`AHAIDevTools: this version keeps its files in ${HOME}/. To move them there, run /ahaidevtools:update.`] : null;
 }
 
 // Hash of the working tree's code, tracked and untracked, without docs, specs and

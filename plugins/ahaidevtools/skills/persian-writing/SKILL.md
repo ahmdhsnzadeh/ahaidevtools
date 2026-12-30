@@ -1,12 +1,11 @@
 ---
 name: persian-writing
 description: >
-  Write, edit, translate or localize Persian (Farsi, فارسی) text. Use for
-  Persian answers, register and tone, نیم‌فاصله, spelling, UI strings,
-  business reports, academic writing, SEO, social posts and Persian RTL layout in Word, PDF,
-  slides, spreadsheets, HTML and images. Includes cleanup, linting and fonts.
-  For mixed-language work, apply Persian conventions to Persian prose only.
-  Arabic script alone does not establish the language.
+  Write, edit, translate or localize Persian (Farsi, فارسی) text: tone, spelling,
+  نیم‌فاصله, UI strings, reports, academic writing, SEO, and right-to-left layout in
+  Word, PDF, slides and HTML. Not for a line or two, and not for other languages
+  in Arabic script.
+user-invocable: false
 metadata:
   version: 2.1.1
   compatibility: >

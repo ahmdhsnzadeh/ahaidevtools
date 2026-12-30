@@ -11,7 +11,7 @@ export const LEGACY_CONFIGS = [".claude/ahdeveloptools.json", ".claude/devflow.j
 // Everything the plugin keeps in a project is in one folder. The documents in it
 // go to git; the working folders only concern this computer.
 export const HOME = ".claude/ahaidevtools";
-export const WORK_DIRS = ["specs", "screenshots", "backups", "playwright"].map((d) => `${HOME}/${d}`);
+export const WORK_DIRS = ["specs", "handoffs", "screenshots", "backups", "playwright"].map((d) => `${HOME}/${d}`);
 // Where all of this was before 1.3.0.
 export const OLD_DOCS = "docs/ai";
 export const OLD_WORK = ".ahaidevtools";
@@ -43,6 +43,19 @@ export function gitRoot(cwd) {
   return top ? resolve(top) : null;
 }
 
+// The project's settings, also under the names of earlier versions.
+export function findProject(cwd) {
+  for (const dir of [cwd, process.env.CLAUDE_PROJECT_DIR]) {
+    if (!dir || !existsSync(dir)) continue;
+    const top = gitRoot(dir);
+    for (const root of [top, dir]) {
+      const file = root && [CONFIG, ...LEGACY_CONFIGS].find((p) => existsSync(join(root, p)));
+      if (file) return { root, file, isGit: Boolean(top) };
+    }
+  }
+  return null;
+}
+
 // Setup must never run on the home folder or a drive root.
 // Links and, on Windows, slashes and upper or lower case can spell one folder in
 // several ways. They must not hide the home folder either.
@@ -72,6 +85,7 @@ function stateFile(suffix, id) {
   return join(dir, `${sha(id).slice(0, 16)}${suffix}`);
 }
 export const resultPath = (root) => stateFile(".json", resolve(root));
+export const modesPath = () => stateFile(".modes", "modes");
 export const skipPath = (root) => stateFile(".skip", resolve(root));
 
 // Checks are commands from a file in the repository, so each computer agrees to

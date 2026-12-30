@@ -1,3 +1,4 @@
-Unmodified copy of https://github.com/ali2000hos/persian-writing at 960d70a3 (v2.1.1, MIT).
+Copy of https://github.com/ali2000hos/persian-writing at 960d70a3 (v2.1.1, MIT).
+Only the description at the top of SKILL.md was shortened, and the skill hidden from the / menu.
 Symbolic links were replaced with real files so that it also installs on Windows.
 The universal/ and portable/ folders, meant for other AI tools, were left out.

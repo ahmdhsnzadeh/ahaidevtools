@@ -10,6 +10,10 @@ process.on("exit", () => rmSync(base, { recursive: true, force: true }));
 // Nothing here may touch the real Claude settings of this computer.
 process.env.CLAUDE_CONFIG_DIR = join(base, "claude config");
 delete process.env.CLAUDE_PROJECT_DIR;
+delete process.env.CLAUDE_CODE_ENTRYPOINT;
+delete process.env.ANTHROPIC_MODEL;
+// No test may depend on the network. The version test names its own file.
+process.env.AHAIDEVTOOLS_LATEST_FILE = join(base, "none.json");
 
 let n = 0;
 export function project(files = {}, { git = true } = {}) {

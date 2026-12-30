@@ -4,12 +4,14 @@ import { basename, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { check, installPlugin, uninstallPlugin, version } from "./plugin.mjs";
-import { CONFIG, HOME, MANIFESTS, OLD_BACKUPS, OLD_WORK, checksOf, gitRoot, isEmptyProject, isTrusted, readJson, trust, unsafeRoot } from "../plugins/ahaidevtools/scripts/lib/common.mjs";
+import { CONFIG, HOME, LEGACY_CONFIGS, MANIFESTS, OLD_BACKUPS, OLD_WORK, checksOf, gitRoot, isEmptyProject, isTrusted, readJson, trust, unsafeRoot } from "../plugins/ahaidevtools/scripts/lib/common.mjs";
 import { TOOLS } from "../plugins/ahaidevtools/scripts/lib/catalog.mjs";
-import { apply, inventory, listBackups, listTools, makePlan, previewRestore, projectRoot, restore } from "../plugins/ahaidevtools/scripts/lib/engine.mjs";
+import { apply, backup, inventory, listBackups, listTools, makePlan, previewRestore, projectRoot, restore } from "../plugins/ahaidevtools/scripts/lib/engine.mjs";
 import { hasClaude, runAsync, runStep } from "../plugins/ahaidevtools/scripts/lib/steps.mjs";
+import { useNewest } from "./newest.mjs";
 import { Stopped, box, choose, command as cmd, interactive, log, outro, paint, stopped, tick, title, working, yesNo } from "./ui.mjs";
 
+let newer = null;
 const say = (text = "") => console.log(text);
 
 const HELP = `AHAIDevTools ${version}
@@ -19,7 +21,9 @@ Usage: npx ahaidevtools [command] [options]
   (no command)   install or update the plugin, then set up this project
   install        only install or update the plugin
   setup          only set up this project
-  restore [id]   bring back the files from a setup backup
+  update         update the plugin and this project, and keep your choices
+  backup         save the AI files, documentation and plans of this project
+  restore [id]   bring back the files from a backup
   backups        list the backups in this project
   check          show whether everything is in place
   uninstall      remove the plugin from Claude (project files stay)
@@ -152,6 +156,7 @@ try {
   if (o.help) say(HELP);
   else if (o.version) say(version);
   else if (extra || (id && command !== "restore")) throw new Error("Too many arguments. See --help.");
+  else if ([undefined, "install", "setup", "update", "check"].includes(command) && (newer = await useNewest(version, process.argv.slice(2))) !== null) process.exitCode = newer;
   else if (command === "install") {
     title(`AHAIDevTools ${version}`);
     await installPlugin();
@@ -160,6 +165,21 @@ try {
     title(`AHAIDevTools ${version}`);
     await setup(o);
     outro(o["dry-run"] ? "Done" : `Done. To undo a setup: ${cmd("npx ahaidevtools restore")}`);
+  } else if (command === "update") {
+    title(`AHAIDevTools ${version}`);
+    if (o.update !== undefined && o.update !== "no") throw new Error("update keeps your files. To start from scratch, use: setup --update yes");
+    const root = projectRoot(process.cwd());
+    const known = !unsafeRoot(root) && [CONFIG, ...LEGACY_CONFIGS].some((p) => existsSync(join(root, p)));
+    if (!o["dry-run"]) await installPlugin();
+    if (known) await setup({ ...o, update: "no" });
+    else log.info(`This folder is not set up yet. For that: ${cmd("npx ahaidevtools setup")}`);
+    outro(o["dry-run"] ? "Done" : "Close Claude completely and open it again.");
+  } else if (command === "backup") {
+    title(`AHAIDevTools ${version}`);
+    const b = backup(projectRoot(process.cwd()));
+    log.success(`${plural(b.files.length, "file")} saved in ${b.path}\nTo bring them back: ${cmd(`npx ahaidevtools restore ${b.id}`)}`);
+    log.info("Source code is not in it. Git keeps that.");
+    outro("Done");
   } else if (command === "restore") {
     title(`AHAIDevTools ${version}`);
     await restoreCommand(id, o);

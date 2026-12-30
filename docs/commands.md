@@ -9,6 +9,8 @@ Every command works with `npx ahaidevtools` and with `pnpm dlx ahaidevtools`. Ad
 | (none) | Installs or updates the plugin, then sets up this project |
 | `install` | Only installs or updates the plugin |
 | `setup` | Only sets up this project |
+| `update` | Updates the plugin and this project, and keeps your files and tools |
+| `backup` | Saves the AI files, documentation and plans of this project |
 | `restore [id]` | Brings back the files from a backup. Without an id, the newest one |
 | `backups` | Lists the backups in this project |
 | `check` | Shows whether everything is in place |
@@ -50,15 +52,21 @@ Without a terminal to ask in, setup needs `--update` and `--yes`. It never guess
 
 The exit code is 0 when everything went well and 1 when it did not.
 
+### The newest version
+
+`install`, `setup`, `update`, `check` and the command without a name look whether npm has a newer version. If so, they say it and ask whether to continue with that one. Without a terminal they only say it. Set `AHAIDEVTOOLS_NO_VERSION_CHECK=1` to turn this off.
+
 ## In Claude
 
 | Command | What it does |
 |---|---|
 | `/ahaidevtools:init` | Sets up the project |
-| `/ahaidevtools:init docs` | Writes the project documentation after setup |
-| `/ahaidevtools:init refresh` | Updates the documentation |
-| `/ahaidevtools:plan <task>` | Writes a spec for your approval |
-| `/ahaidevtools:build <name>` | Builds, checks and reviews an approved spec |
+| `/ahaidevtools:update` | Updates the plugin, the project's setup and its documentation |
+| `/ahaidevtools:backup` | Saves the AI files, documentation and plans of this project. Not the code, because git keeps that |
+| `/ahaidevtools:restore` | Shows the backups and brings one back |
+| `/ahaidevtools:handoff` | Writes a handoff of this session, to [continue somewhere else](usage.md#continue-somewhere-else) |
+
+Planning and building have no command. They follow [Claude's own modes](usage.md#a-feature-from-idea-to-commit).
 
 ## `.claude/ahaidevtools.json`
 

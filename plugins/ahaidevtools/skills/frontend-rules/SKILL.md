@@ -1,5 +1,6 @@
 ---
-description: House rules for React, Next.js and TypeScript front-end code. Use before writing, changing or reviewing components, hooks, state or API calls.
+description: House rules for React, Next.js and TypeScript front-end code. Use before writing or reviewing components, hooks, state or API calls. Not for small edits.
+user-invocable: false
 ---
 
 # Front-end rules

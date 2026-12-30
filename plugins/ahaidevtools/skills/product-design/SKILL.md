@@ -1,5 +1,6 @@
 ---
-description: Product and UI/UX design, from the problem to a finished interface. Use to design, redesign, build or critique screens, flows, forms, tables, dashboards, shops and checkouts, right-to-left UI, or UI that has no design. Not for code-only changes.
+description: UI/UX design. Use to design, redesign or critique screens, flows, forms, dashboards or right-to-left UI, or to build UI that has no design. Not for code-only or wording changes.
+user-invocable: false
 ---
 
 # Product design
@@ -43,7 +44,7 @@ A small change to an existing screen needs only steps 6 and 7.
 
 ## Making a mockup
 
-For the plan stage, draw one self-contained HTML file at `.claude/ahaidevtools/specs/<short-name>.mockup.html`, with no build step. Use the project's real token values and realistic content. Show the main screen at phone and desktop width, and the states that matter below it. Offer one direction with its reason, and two only if the choice is truly open.
+In plan mode, describe the design in the plan. When a mockup is a step of the plan, draw one self-contained HTML file at `.claude/ahaidevtools/specs/<short-name>.mockup.html`, with no build step. Use the project's real token values and realistic content. Show the main screen at phone and desktop width, and the states that matter below it. Offer one direction with its reason, and two only if the choice is truly open.
 
 ## Explaining a choice
 

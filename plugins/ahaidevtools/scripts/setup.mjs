@@ -4,13 +4,14 @@
 //   setup.mjs apply --update yes|no [--tools ...] [--keep ...] --plan <id>
 //   setup.mjs step <tool>  finish a tool from "steps": its plugin install or index
 //   setup.mjs finish       the documentation is written
+//   setup.mjs backup       save the AI files, documents and plans now
 //   setup.mjs backups | restore [id] | trust | skip
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { TOOLS } from "./lib/catalog.mjs";
 import { CONFIG, checksOf, readJson, skipPath, trust } from "./lib/common.mjs";
-import { apply, finish, inventory, listBackups, listTools, makePlan, previewRestore, projectRoot, restore } from "./lib/engine.mjs";
+import { apply, backup, finish, inventory, listBackups, listTools, makePlan, previewRestore, projectRoot, restore } from "./lib/engine.mjs";
 import { runStep } from "./lib/steps.mjs";
 
 const print = (v) => console.log(JSON.stringify(v, null, 1));
@@ -29,7 +30,7 @@ try {
   };
   if (command === "look") {
     const { files, kept, facts } = inventory(root);
-    print({ root, facts, aiFiles: files, notTouched: kept, tools: listTools(facts), config: readJson(join(root, CONFIG), null) });
+    print({ root, version: readJson(new URL("../.claude-plugin/plugin.json", import.meta.url), {}).version, facts, aiFiles: files, notTouched: kept, tools: listTools(facts), config: readJson(join(root, CONFIG), null) });
   } else if (command === "plan") print(brief(makePlan(root, options())));
   else if (command === "apply") print(brief(apply(root, options(), o.plan)));
   else if (command === "step") {
@@ -38,6 +39,7 @@ try {
     print(runStep(root, { tool: t.id, plugin: t.plugin }));
   }
   else if (command === "finish") print(finish(root));
+  else if (command === "backup") print(backup(root));
   else if (command === "backups") print(listBackups(root));
   else if (command === "preview-restore") print(previewRestore(root, id));
   else if (command === "restore") print(restore(root, id));

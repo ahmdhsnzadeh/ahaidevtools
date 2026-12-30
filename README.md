@@ -4,7 +4,7 @@
 [![CI](https://github.com/ahmdhsnzadeh/ahaidevtools/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmdhsnzadeh/ahaidevtools/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/npm/l/ahaidevtools)](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/LICENSE)
 
-A Claude Code plugin for building features inside the structure your project already has. It learns the project once, then plans, builds and reviews each feature, with two approvals from you and automatic checks.
+A Claude Code plugin for building features inside the structure your project already has. It learns the project once. After that you only use Claude's own modes: plan mode plans with Opus, and after your approval Sonnet builds, checks and reviews.
 
 It works in new and existing projects, in the terminal and in the Claude desktop app, on Windows, macOS and Linux.
 
@@ -16,7 +16,9 @@ It works in new and existing projects, in the terminal and in the Claude desktop
 
 - **Setup that asks first.** Start from scratch or keep what you have, choose each tool, and see every file before it changes. Everything removed is backed up.
 - **Project documentation for Claude.** Structure, shared components and API calls, so new code goes where it belongs and existing components are reused.
-- **Plan, build, review.** A short spec that you approve, a build that follows it, and separate reviewers for the code and the interface.
+- **Planning and building without commands.** Turn on plan mode and describe the task. Opus plans, you approve, Sonnet builds, and separate reviewers look at larger changes.
+- **Only what the task needs.** Claude is told what each chosen tool is for, so a small change does not load skills, servers or reviewers.
+- **Handoff.** One command writes everything needed to continue the work in another session, tool or computer.
 - **Automatic checks.** Your own type check, lint and tests run before Claude may say it is finished.
 - **Skills** for UI/UX design, React and TypeScript, and Persian writing with right-to-left layout.
 - **Optional tools**: CodeGraph, Playwright, Figma, shadcn/ui, Tailwind CSS docs, TypeScript navigation, ponytail and taste-skill.
@@ -69,18 +71,19 @@ Commands that start with `/` go in the message box in Claude, not in the termina
 
 ### 1. Plan
 
+Turn on plan mode: type `/plan` in front of the task, press Shift+Tab, or choose **Plan** in the desktop app. Then describe the task:
+
 ```
-/ahaidevtools:plan Signed-in customers can save products from the product page
+Signed-in customers can save products from the product page
 and see them on a wishlist page. Use the existing product card.
 ```
 
-Claude looks at your code and asks what only you can decide, for example whether guests can save products too. Then it writes a short spec, and a mockup if there is no design. **Approve it, or say what to change.** No feature code is written yet.
+Opus looks at your code and asks what only you can decide, for example whether guests can save products too. Then it shows a short plan. **Approve it, or say what to change.** No feature code is written yet.
 
-A shortened spec:
+A shortened plan:
 
 ```markdown
 # Wishlist
-Status: approved
 UI: yes
 
 ## Goal
@@ -96,19 +99,11 @@ Signed-in customers can save products and find them again.
 - [ ] An empty wishlist shows a link to the shop
 ```
 
-### 2. Start a new conversation
+### 2. Approve, and it builds
 
-Type `/clear`, or open a new session on the same folder in the desktop app. The spec is saved in a file, and a clean conversation uses fewer tokens.
+Choose auto mode when you approve. The build starts by itself on Sonnet: on a separate branch, step by step, with your checks, and with a review when the change is large or sensitive enough.
 
-### 3. Build
-
-```
-/ahaidevtools:build wishlist
-```
-
-Claude works on a separate branch, follows the steps, runs your checks and has the result reviewed. Without a name, it lists the approved specs.
-
-### 4. Try it and approve
+### 3. Try it and approve
 
 Claude reports what it built, the result of each check, and what it could not verify. **It commits only after your yes, and asks again before it pushes.**
 
@@ -120,40 +115,32 @@ A small change needs no plan. Just ask:
 Change the "Buy" button to "Add to cart" on the product page.
 ```
 
-Change a spec before it is built:
+Build from a Figma design, with the Figma tool chosen in setup. In plan mode, with your own link in place of the example:
 
 ```
-/ahaidevtools:plan wishlist: also allow guests, and keep their list in the browser
+Build the checkout page from https://www.figma.com/design/...
 ```
 
-Build from a Figma design, with the Figma tool chosen in setup. Put your own link in place of the example:
+Review a screen, a component or a text. Claude picks the right skill itself:
 
 ```
-/ahaidevtools:plan build the checkout page from https://www.figma.com/design/...
+Review the checkout page and list its problems.
 ```
 
-Review a screen:
-
 ```
-/ahaidevtools:product-design review the checkout page and list its problems
+Correct the Persian text on the login page.
 ```
 
-Review a component:
+Continue the work in another session, another AI tool or on another computer:
 
 ```
-/ahaidevtools:frontend-rules review src/components/ProductCard.tsx
+/ahaidevtools:handoff
 ```
 
-Correct Persian text:
+Update the plugin and the project documentation, for example after large changes:
 
 ```
-/ahaidevtools:persian-writing correct the text on the login page
-```
-
-Update the project documentation after large changes:
-
-```
-/ahaidevtools:init refresh
+/ahaidevtools:update
 ```
 
 Choose which commands must pass before Claude may finish, in `.claude/ahaidevtools.json`:
@@ -182,20 +169,32 @@ On another computer, or for a teammate, the project is already set up. Only inst
 npx ahaidevtools@latest install
 ```
 
-Then restart Claude. If the project uses CodeGraph or extra plugins such as ponytail, run `/ahaidevtools:init` once there and answer **No**, so that they are installed too.
+Then restart Claude. If the project uses CodeGraph or extra plugins such as ponytail, run `/ahaidevtools:update` once there, so that they are installed too.
 
 ## Commands
 
-Each one also works with `pnpm dlx` in place of `npx`.
+In Claude there are five. Planning and building need none.
+
+| Command | What it does |
+|---|---|
+| `/ahaidevtools:init` | Set up a project |
+| `/ahaidevtools:update` | Update the plugin, the setup and the documentation |
+| `/ahaidevtools:backup` | Save the AI files, documentation and plans. Code is not in it, because git keeps that |
+| `/ahaidevtools:restore` | Bring back a backup |
+| `/ahaidevtools:handoff` | Write a handoff of this session, to continue somewhere else |
+
+In the terminal, each one also works with `pnpm dlx` in place of `npx`.
 
 | Command | What it does |
 |---|---|
 | `npx ahaidevtools` | Install or update the plugin, then set up this project |
 | `npx ahaidevtools@latest install` | Install or update the plugin only |
 | `npx ahaidevtools setup` | Set up this project only |
+| `npx ahaidevtools update` | Update the plugin and this project, and keep your choices |
+| `npx ahaidevtools backup` | Save the AI files, documentation and plans of this project |
 | `npx ahaidevtools check` | Show what is missing and how to fix it |
 | `npx ahaidevtools backups` | List the backups in this project |
-| `npx ahaidevtools restore` | Bring back the files from before setup |
+| `npx ahaidevtools restore` | Bring back the files from a backup |
 | `npx ahaidevtools uninstall` | Remove the plugin. Project files stay |
 
 See what setup would do, without changing anything:
@@ -217,7 +216,8 @@ All options are in the [command reference](https://github.com/ahmdhsnzadeh/ahaid
 | Problem | Solution |
 |---|---|
 | The commands do not appear in Claude | Close Claude completely and open it again. In the desktop app, use a **Local** session |
-| pnpm starts an old version | `pnpm --config.dlxCacheMaxAge=0 dlx ahaidevtools@latest install` |
+| pnpm starts an old version | pnpm holds new versions back for a day. Use `npx ahaidevtools@latest`, or `pnpm --config.minimumReleaseAge=0 --config.dlxCacheMaxAge=0 dlx ahaidevtools@latest` |
+| The desktop app plans or builds on another model | See [models](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/usage.md#which-model-does-what) |
 | The checks do not run | The project must be a git repository, and you must have agreed to the checks |
 | You want everything back as it was | First `npx ahaidevtools restore`, then `npx ahaidevtools uninstall` |
 
@@ -228,16 +228,20 @@ More on the [problems page](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/ma
 | Page | About |
 |---|---|
 | [Setup](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/setup.md) | The three questions, what is created and removed, backups |
-| [Daily use](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/usage.md) | Planning, building, reviews, automatic checks, skills |
+| [Daily use](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/usage.md) | Planning, building, models, handoff, automatic checks, skills |
 | [Tools](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/tools.md) | Every optional tool, its cost and when to choose it |
 | [Commands](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/commands.md) | All commands, options and settings |
 | [Problems](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/docs/troubleshooting.md) | What to do when something does not work |
 | [Security and privacy](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/SECURITY.md) | What runs on your computer, and what leaves it |
 | [Contributing](https://github.com/ahmdhsnzadeh/ahaidevtools/blob/main/CONTRIBUTING.md) | How the project is built, tested and released |
 
+## Coming from version 1
+
+The plan and build commands are gone: use plan mode. Install the new version, restart Claude, then run `/ahaidevtools:update` once in each project. That turns on the switch between Opus and Sonnet.
+
 ## Coming from AHDevelopTools
 
-`npx ahaidevtools@latest install` replaces it. Then run setup once in each project and answer **No** to move the old settings.
+`npx ahaidevtools@latest install` replaces it. Then run `/ahaidevtools:update` once in each project to move the old settings.
 
 ## License
 

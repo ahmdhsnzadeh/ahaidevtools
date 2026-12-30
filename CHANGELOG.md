@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.0
+
+**Planning and building without commands**
+- Turn on Claude's own plan mode and describe the task. Opus plans. After your approval the build starts by itself on Sonnet. The commands for planning and building are gone.
+- In the terminal, setup turns on Claude Code's `opusplan` setting for the project. The desktop app uses the model from its own menu, so there a Sonnet agent builds when you chose Opus.
+- Plans are Claude Code's own plan files, saved in `.claude/ahaidevtools/specs/`.
+
+**Only what the task needs**
+- Claude is told what each chosen tool is for, and to use nothing just in case.
+- Reviewers look only at larger, sensitive or visible changes. Skill descriptions are shorter.
+
+**Five commands in Claude**
+- `/ahaidevtools:init`, and new: `/ahaidevtools:update`, `/ahaidevtools:backup`, `/ahaidevtools:restore` and `/ahaidevtools:handoff`. A handoff holds everything needed to continue the work in another session, tool or computer.
+- The skills for design, front-end and Persian are no longer in the menu. Claude loads them when needed.
+
+**Terminal**
+- New commands `update` and `backup`. `restore` without an id takes the newest backup, also one that you made yourself.
+- The command says when npm has a newer version and offers to continue with it. pnpm holds new versions back for a day, so `pnpm dlx ahaidevtools@latest` could start an old one without a word. The advice for that in the documentation was incomplete and is corrected.
+
+**In existing projects:** install this version, restart Claude, and run `/ahaidevtools:update` once.
+
 ## 1.3.0
 
 **One folder**

@@ -8,8 +8,9 @@ Bug reports and ideas are welcome as [issues](https://github.com/ahmdhsnzadeh/ah
 |---|---|
 | `bin/` | The `ahaidevtools` command: questions, install, check, uninstall |
 | `plugins/ahaidevtools/skills/` | The commands and skills, as text for Claude |
-| `plugins/ahaidevtools/agents/` | The two reviewers |
-| `plugins/ahaidevtools/hooks/` | When the checks run |
+| `plugins/ahaidevtools/agents/` | The builder and the two reviewers |
+| `plugins/ahaidevtools/hooks/` | When the checks run, and when planning and building start |
+| `plugins/ahaidevtools/scripts/modes.mjs` | Starts planning and building from Claude's modes |
 | `plugins/ahaidevtools/scripts/lib/engine.mjs` | Setup: plan, apply, backup, restore |
 | `plugins/ahaidevtools/scripts/lib/catalog.mjs` | The tools and their versions. To add a tool, add an entry here |
 | `.claude-plugin/marketplace.json` | The plugins by other authors, with their fixed commits |
@@ -41,7 +42,7 @@ GitHub runs all tests on Windows, macOS and Linux for every push.
 
 The skills are read by a model and paid for in tokens. Use short, direct sentences, say each rule once, and move details that only some tasks need to a file in `references/`.
 
-`skills/persian-writing` is a copy of another project. Its source is in `SOURCE.txt`. Change it there, not here.
+`skills/persian-writing` is a copy of another project. Its source is in `SOURCE.txt`. Change it there, not here, except for the description at the top.
 
 ## Release
 

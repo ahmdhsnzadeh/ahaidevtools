@@ -8,7 +8,7 @@ Fixes are made for the newest version.
 
 ## What runs on your computer
 
-- **Two hooks** in Claude Code, at the start of a session and when Claude wants to finish. They run a Node.js script from this package.
+- **Four hooks** in Claude Code: at the start of a session, when you send a message, when a plan is approved, and when Claude wants to finish. They run Node.js scripts from this package. The one for messages looks only at the mode, not at your text.
 - **Your project's checks**, but only after you agree to the exact list. A changed list needs a new yes, because the commands come from the repository.
 - **The tools you choose in setup.** They are programs by other authors with fixed versions, except Figma, which is a web service.
 
@@ -18,6 +18,7 @@ The package has no install scripts. It has one npm dependency with a fixed versi
 
 - AHAIDevTools collects no statistics and has no server.
 - Claude itself sends what it reads to Anthropic, as in every Claude session.
+- The terminal command asks npm's registry for the newest version number. It sends nothing about you or the project. `AHAIDEVTOOLS_NO_VERSION_CHECK=1` turns it off.
 - npm, pnpm and Claude Code download packages and plugins when you install them.
 - The Persian writing skill can download fonts from GitHub when a document needs one.
 - Figma and other tools follow their own terms. CodeGraph works locally, and setup turns off its statistics and update check.

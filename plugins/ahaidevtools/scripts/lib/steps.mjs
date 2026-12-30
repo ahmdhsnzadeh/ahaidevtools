@@ -29,6 +29,12 @@ export const runAsync = (...args) =>
     child.on("close", (code) => done({ ok: code === 0, out: out.trim() }));
   });
 
+// Hands the terminal over to another program and returns its exit code.
+export function handOver(command, args, env = {}) {
+  const [c, list, options] = call(command, args, { cwd: process.cwd(), env });
+  return spawnSync(c, list, { ...options, timeout: undefined, stdio: "inherit" }).status ?? 1;
+}
+
 export const hasClaude = () => run("claude", ["--version"]).ok;
 
 export function runStep(root, step, exec = run) {

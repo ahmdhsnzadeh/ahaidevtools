@@ -1,6 +1,5 @@
 ---
-description: Set up AHAIDevTools in a new or existing project. Asks what to keep, lets the user choose tools, then documents the structure and components. Use when told the project is not set up or its documentation is pending, or to refresh it.
-argument-hint: "[docs | refresh]"
+description: Set up AHAIDevTools in a new or existing project. Asks what to keep, lets the user choose tools, then documents the structure and components. Use when told the project is not set up or its documentation is pending.
 ---
 
 Set up this project so that later sessions stay inside its structure. Always reply in English, whatever language the user writes in, unless they explicitly ask for another. Write files in English.
@@ -10,7 +9,7 @@ Never change product code here. Never print or copy secrets. A script makes ever
 `SETUP` below means `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs"`, run from the project.
 
 - Argument `docs`, or `"docs": "pending"` in `.claude/ahaidevtools.json`: go to step 4.
-- Argument `refresh`: do step 4, but compare the map with the documents and update only what is no longer true.
+- If `.claude/ahaidevtools.json` exists and its docs are done, the project is already set up. Say that `/ahaidevtools:update` brings it up to date, and go on only if the user wants to start from scratch.
 - Otherwise start by telling the user in one sentence what will happen, and that nothing changes before they approve. If they do not want setup, run `SETUP skip` and go on with their request.
 
 ## 1. Ask: update the project?
@@ -79,6 +78,6 @@ Record only what the code shows. Every rule names a real example file. No genera
 - Run `SETUP finish`. It checks the files. Then, only if the user agreed to every command now in `checks`, run `SETUP trust` to turn them on.
 - `git status` shows only the files you announced.
 
-Report in a few lines: what was created and removed, where the backup is and that `npx ahaidevtools restore` brings it back, which tools and checks are active, what is missing, and anything in the code that contradicts itself. Ask the user to look over `AGENTS.md` and `.claude/ahaidevtools/docs/`, because later work relies on them. If the files are in git, remind them that the change also affects their team. Do not commit unless they say so.
+Report in a few lines: what was created and removed, where the backup is and that `/ahaidevtools:restore` brings it back, which tools and checks are active, what is missing, and anything in the code that contradicts itself. Ask the user to look over `AGENTS.md` and `.claude/ahaidevtools/docs/`, because later work relies on them. If the files are in git, remind them that the change also affects their team. Do not commit unless they say so.
 
-If MCP servers were added, tell them to restart Claude Code and approve them. Then go on with the request that started this session, or suggest `/ahaidevtools:plan <task>`.
+If MCP servers were added, tell them to restart Claude Code and approve them. Then go on with the request that started this session, or say how work goes from here: turn on plan mode and describe a task. Planning, building and review then follow by themselves.

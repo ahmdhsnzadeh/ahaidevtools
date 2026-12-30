@@ -26,17 +26,17 @@ Then restart Claude.
 
 ## pnpm starts an old version
 
-`pnpm dlx` reuses its saved copy for about a day, even with `@latest`. This command gets a new one:
+pnpm does not start versions that are less than a day old, even with `@latest`, and it reuses its saved copy for a day. This protects you from packages that were tampered with, and a package cannot turn it off. Any of these gives the newest version at once:
 
 ```bash
-pnpm --config.dlxCacheMaxAge=0 dlx ahaidevtools@latest
+npx ahaidevtools@latest
 ```
 
-The first line shows the version.
+```bash
+pnpm --config.minimumReleaseAge=0 --config.dlxCacheMaxAge=0 dlx ahaidevtools@latest
+```
 
-## pnpm warns about a very new version
-
-pnpm can hold back versions that were published recently. Wait a day, or use `npx`.
+From version 2 on, the command says when a newer version exists and offers to continue with it. The first line shows which version runs.
 
 ## Setup says a file is not valid
 
@@ -58,11 +58,11 @@ ponytail, taste-skill and TypeScript navigation need the `claude` command. In th
 
 ## Specs from an earlier version are still in git
 
-Run setup again and answer **No**. It moves them to `.claude/ahaidevtools/specs/`, which git ignores. If they were in git, commit their removal: the files stay on your computer in the new folder.
+Run `/ahaidevtools:update`. It moves them to `.claude/ahaidevtools/specs/`, which git ignores. If they were in git, commit their removal: the files stay on your computer in the new folder.
 
 ## The plugin's old folders are still in my project
 
-Before 1.3.0 it used `.ahaidevtools/`, `.ahaidevtools-backup/`, `docs/ai/` and `specs/`. Run setup again and answer **No**: it moves them into `.claude/ahaidevtools/` and corrects the paths in your AI files. If a file with the same name but other content is already there, the old one stays, and setup names it. `docs/ai/` files that the plugin did not make also stay.
+Before 1.3.0 it used `.ahaidevtools/`, `.ahaidevtools-backup/`, `docs/ai/` and `specs/`. Run `/ahaidevtools:update`: it moves them into `.claude/ahaidevtools/` and corrects the paths in your AI files. If a file with the same name but other content is already there, the old one stays, and setup names it. `docs/ai/` files that the plugin did not make also stay.
 
 ## Claude asks for permission to write in `.claude`
 
@@ -71,6 +71,13 @@ Claude Code protects this folder, and a plugin cannot change that. Allow it for 
 ## My team does not get the project's documents
 
 Your `.gitignore` probably has a line such as `.claude/`, which hides `.claude/ahaidevtools/docs/` too. Remove that line. Setup already ignores the files that should stay on your computer.
+
+## Plan mode does not use Opus, or building does not use Sonnet
+
+- Run `/ahaidevtools:update` once in the project, then restart Claude. Projects from version 1 do not have the setting yet.
+- The project must be set up. Elsewhere the plugin leaves the modes alone.
+- In the terminal, `/model` shows the present choice. Choose **opusplan** there if you changed it.
+- In the desktop app the model menu decides. Choose Opus: the building then goes to a Sonnet agent. [More about models](usage.md#which-model-does-what).
 
 ## The checks do not run
 

@@ -16,6 +16,8 @@ const DOCS = ["structure.md", "components.md", "api.md"].map((f) => `${DOCS_DIR}
 const RULE = ".claude/rules/components.md";
 // Working files that only concern this computer. Git never needs them.
 const PRIVATE = [...WORK_DIRS.map((d) => `${d}/`), ".claude/settings.local.json", ".codegraph/", ".playwright-mcp/"];
+// Claude Code's own settings for planning. Plans are saved with our other working files.
+const PERSONAL = { model: "opusplan", plansDirectory: `${HOME}/specs` };
 const IGNORE_TITLE = "# AHAIDevTools: plans, backups and local files";
 
 const newPaths = (text) => text.replace(/(?<!\w|\w\/)docs\/ai\/(?=(structure|components|api)\.md|[^\w.-]|\.(?!\w)|$)/g, `${DOCS_DIR}/`);
@@ -400,6 +402,11 @@ export function makePlan(root, { update, tools, keep = [] }) {
         steps.push({ tool: t.id, title: t.title, plugin: t.plugin });
       } else if (was(t.id) && v.enabledPlugins?.[t.plugin] === true) delete v.enabledPlugins[t.plugin];
     }
+    // Opus in plan mode, Sonnet for the rest. A model that the project already names stays.
+    const shared = parseJson(read(".claude/settings.json")?.trim() || "{}");
+    for (const [key, value] of Object.entries(PERSONAL)) if (v[key] === undefined && shared[key] === undefined) v[key] = value;
+    const model = v.model ?? shared.model;
+    if (model !== PERSONAL.model) notes.push(`This project already sets the model "${model}", so plan mode does not switch between Opus and Sonnet. For that, set "model" to "${PERSONAL.model}".`);
   });
   if (on("codegraph")) steps.push({ tool: "codegraph", title: "CodeGraph index" });
   if (on("component-rule")) {
@@ -585,6 +592,16 @@ export function apply(root, options, approvedId) {
   return { ...plan, backup: backup && `${BACKUPS}/${backup.id}` };
 }
 
+// A backup on request: the AI files, the documents and the plans. Code belongs in git.
+export function backup(root) {
+  if (unsafeRoot(root)) throw new Error(`Backups are for projects, not for ${root}. Open a project folder first.`);
+  const extra = [...filesIn(root, `${HOME}/specs`), ...filesIn(root, `${HOME}/handoffs`), ...(kindOf(join(root, ".gitignore")) === "file" ? [".gitignore"] : [])];
+  const paths = [...new Set([...inventory(root).files, ...extra])];
+  if (!paths.length) throw new Error("There are no AI files, documents or plans to back up in this project.");
+  const { id } = backUp(root, paths, { reason: "manual" });
+  return { id, path: `${BACKUPS}/${id}`, files: paths };
+}
+
 export function listBackups(root) {
   return [BACKUPS, OLD_BACKUPS]
     .flatMap((base) => (kindOf(join(root, base)) === "dir" ? readdirSync(join(root, base)).map((id) => ({ id, base })) : []))
@@ -598,7 +615,7 @@ export function listBackups(root) {
 
 const loadBackup = (root, id) => {
   const all = listBackups(root);
-  const pick = id ? all.find((b) => b.id === id) : all.filter((b) => b.reason === "setup").pop();
+  const pick = id ? all.find((b) => b.id === id) : all.filter((b) => b.reason !== "before-restore").pop();
   if (!pick) throw new Error(id ? `There is no backup called ${id}.` : "There is no backup in this project.");
   const m = parseJson(readFileSync(manifestPath(root, pick.id, pick.base), "utf8"));
   return { ...m, id: pick.id, base: pick.base };

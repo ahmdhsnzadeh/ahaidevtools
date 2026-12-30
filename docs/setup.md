@@ -27,7 +27,7 @@ You see every file by name and can keep any of them. All of them are backed up f
 ### What Yes never removes
 
 - Source code, and any other file that is not on the list
-- Your specs, screenshots and backups in `.claude/ahaidevtools/`
+- Your plans, handoffs, screenshots and backups in `.claude/ahaidevtools/`
 - `.claude/worktrees/`, because it holds working copies of your code
 - AI files inside folders such as `templates/`, `examples/` or `tests/`, because they are probably part of your product
 - Anything in a separate git repository inside the project
@@ -72,9 +72,10 @@ Finally:
 | `.claude/settings.json` | Skills that are off in this project | yes |
 | `.claude/rules/components.md` | Reminds Claude to reuse components | yes |
 | `.mcp.json` | The chosen servers | yes |
-| `.claude/settings.local.json` | Extra plugins, only for you | no |
+| `.claude/settings.local.json` | Opus in plan mode and Sonnet for the rest, where plans are saved, and extra plugins. Only for you | no |
 | `.gitignore` | A few lines that keep plans, backups and local files out of git | yes |
-| `.claude/ahaidevtools/specs/` | Plans and mockups, made later by `/ahaidevtools:plan` | no, git ignores it |
+| `.claude/ahaidevtools/specs/` | Plans and mockups, made later in plan mode | no, git ignores it |
+| `.claude/ahaidevtools/handoffs/` | Handoffs, made by `/ahaidevtools:handoff` | no, git ignores it |
 | `.claude/ahaidevtools/screenshots/`, `.claude/ahaidevtools/playwright/` | Pictures and working files from the interface review | no, git ignores them |
 | `.claude/ahaidevtools/backups/` | Backups | no, git ignores it |
 
@@ -104,14 +105,22 @@ A restore does not remove the CodeGraph index. Delete the `.codegraph/` folder y
 
 The backup can contain private settings. Do not share it. Delete the folder when you no longer need it.
 
+To save the present state yourself, for example before you change your AI files by hand, use `/ahaidevtools:backup` or:
+
+```bash
+npx ahaidevtools backup
+```
+
+This holds the AI files, the documentation and the plans. Source code is not in it, because git keeps that.
+
 ## Running setup again
 
-It is safe. When everything is in place, setup changes nothing and makes no backup.
+`npx ahaidevtools update` or `/ahaidevtools:update` does it without the first question, and keeps your files and tools. It is safe. When everything is in place, setup changes nothing and makes no backup.
 
 ## Projects from before 1.3.0
 
-The plugin used to have its own folders in the main folder of the project. Run setup once and answer **No**. It shows the list, makes a backup and moves everything into `.claude/ahaidevtools/`. It also corrects the paths in `AGENTS.md`, `CLAUDE.md` and `.gitignore`. Commit the result. `npx ahaidevtools restore` brings the old places back.
+The plugin used to have its own folders in the main folder of the project. Run `/ahaidevtools:update` once. It shows the list, makes a backup and moves everything into `.claude/ahaidevtools/`. It also corrects the paths in `AGENTS.md`, `CLAUDE.md` and `.gitignore`. Commit the result. `npx ahaidevtools restore` brings the old places back.
 
 ## Existing AHDevelopTools projects
 
-Run setup once and answer **No**. The checks from `.claude/ahdeveloptools.json` move to `.claude/ahaidevtools.json`, and finished documentation stays as it is.
+Run `/ahaidevtools:update` once. The checks from `.claude/ahdeveloptools.json` move to `.claude/ahaidevtools.json`, and finished documentation stays as it is.
